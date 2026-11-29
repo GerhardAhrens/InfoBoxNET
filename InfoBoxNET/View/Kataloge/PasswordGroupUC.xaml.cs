@@ -9,7 +9,7 @@
 // <date>03.10.2026</date>
 //
 // <summary>
-// Template für eine neues UserControl
+// Katalog für Passwort/Lizenz Gruppen
 // </summary>
 //-----------------------------------------------------------------------
 
@@ -25,9 +25,6 @@ namespace InfoBoxNET.View
     using InfoBoxNET.Core;
     using InfoBoxNET.Model;
 
-    using static System.Resources.ResXFileRef;
-    using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-
     /// <summary>
     /// Interaktionslogik für PasswordGroupUC.xaml
     /// </summary>
@@ -39,14 +36,13 @@ namespace InfoBoxNET.View
             this.InitializeComponent();
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
 
-            this.CurrentCtorArgs = args;
-
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
             this.SelectedGruppeItem = new CommandBase(commandParam => this.OnSelectedGruppe(commandParam), () => true);
             this.ActionDeleteCommand = new CommandBase(commandParam => this.OnActionDelete(commandParam), () => true);
             this.AddGruppeCommand = new CommandBase(commandParam => this.OnAddGruppe(commandParam), () => true);
             this.UpdateGruppeCommand = new CommandBase(commandParam => this.OnUpdateGruppe(commandParam), () => true);
 
+            this.CurrentCtorArgs = args;
             this.DataContext = this;
         }
 

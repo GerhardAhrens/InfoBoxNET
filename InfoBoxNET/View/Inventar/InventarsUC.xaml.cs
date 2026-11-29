@@ -34,7 +34,6 @@ namespace InfoBoxNET.View
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
 
             this.CurrentCtorArgs = args;
-
             this.DataContext = this;
         }
 

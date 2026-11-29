@@ -38,7 +38,11 @@
         SettingsPopup = 21,
         [Description("Anmeldung")]
         Login = 22,
-        [Description("Stammdatenb Passwortgruppe")]
+        [Description("Katalog Passwortgruppe")]
         CatPasswordGroup = 30,
+        [Description("Katalog Inventartypen")]
+        CatInventoryTypes = 31,
+        [Description("Katalog Schlagworte")]
+        CatKeywords = 32,
     }
 }

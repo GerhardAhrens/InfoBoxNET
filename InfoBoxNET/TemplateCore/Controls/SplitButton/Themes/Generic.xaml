@@ -107,7 +107,7 @@
     <Style TargetType="{x:Type UI:SplitButtonItem}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
-        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Padding" Value="8,6" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Template">
             <Setter.Value>
@@ -117,15 +117,15 @@
                         x:Name="Root"
                         Padding="{TemplateBinding Padding}"
                         Background="{TemplateBinding Background}"
-                        CornerRadius="6">
+                        CornerRadius="4">
 
-                        <Grid ColumnDefinitions="28,*" RowDefinitions="28">
+                        <Grid ColumnDefinitions="28,*" RowDefinitions="33">
 
                             <!--  Icon  -->
                             <Image
                                 Grid.Column="0"
-                                Width="16"
-                                Height="16"
+                                Width="18"
+                                Height="18"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Top"
                                 Source="{TemplateBinding Icon}"
@@ -136,9 +136,9 @@
                                 <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Content}" />
 
                                 <TextBlock
-                                    Margin="0,2,0,0"
+                                    Margin="0,1,0,0"
                                     VerticalAlignment="Center"
-                                    FontSize="11"
+                                    FontSize="12"
                                     Opacity="0.65"
                                     Text="{TemplateBinding Description}" />
 

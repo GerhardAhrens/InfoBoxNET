@@ -44,7 +44,9 @@ namespace InfoBoxNET.View
             this.SelectionChangedCommand = new CommandBase(commandParam => this.OnSelectionChanged(commandParam), () => true);
             this.CloseTabCommand = new CommandBase(commandParam => this.OnCloseTab(commandParam), () => true);
             this.DropDownCommand = new CommandBase(commandParam => this.OnDropDown(commandParam), () => true);
-            this.MasterPasswordGroupCommand = new CommandBase(commandParam => this.OnMasterPasswordGroup(commandParam), () => true);
+            this.CatalogPasswordGroupCommand = new CommandBase(commandParam => this.OnCatalogPasswordGroup(commandParam), () => true);
+            this.CatalogInventoryTypesCommand = new CommandBase(commandParam => this.OnCatalogInventoryTypes(commandParam), () => true);
+            this.CatalogKeywordsCommand = new CommandBase(commandParam => this.OnCatalogKeywords(commandParam), () => true);
 
             this.DataContext = this;
         }
@@ -82,7 +84,9 @@ namespace InfoBoxNET.View
         public CommandBase SelectionChangedCommand { get; private set; }
         public CommandBase CloseTabCommand { get; private set; }
         public CommandBase DropDownCommand { get; private set; }
-        public CommandBase MasterPasswordGroupCommand { get; private set; }
+        public CommandBase CatalogPasswordGroupCommand { get; private set; }
+        public CommandBase CatalogInventoryTypesCommand { get; private set; }
+        public CommandBase CatalogKeywordsCommand { get; private set; }
 
         public string InstallFolder
         {
@@ -158,9 +162,39 @@ namespace InfoBoxNET.View
             }
         }
 
-        private async void OnMasterPasswordGroup(object commandParam)
+        private async void OnCatalogPasswordGroup(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.CatPasswordGroup)
+            {
+                ChangeViewEventArgs args = new();
+                args.FromPage = CommandButtons.Home;
+                args.MenuButton = button;
+
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
+            }
+        }
+
+        private async void OnCatalogInventoryTypes(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.CatInventoryTypes)
+            {
+                ChangeViewEventArgs args = new();
+                args.FromPage = CommandButtons.Home;
+                args.MenuButton = button;
+
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
+            }
+        }
+
+        private async void OnCatalogKeywords(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.CatKeywords)
             {
                 ChangeViewEventArgs args = new();
                 args.FromPage = CommandButtons.Home;

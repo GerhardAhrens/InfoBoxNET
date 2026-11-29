@@ -138,11 +138,27 @@
                 UI:MenuBar.Dock="Right"
                 Header="Kataloge"
                 ToolTip="Kataloge bearbeiten">
+                
                 <UI:SplitButtonItem
-                    Command="{Binding Path=MasterPasswordGroupCommand}"
+                    Command="{Binding Path=CatalogPasswordGroupCommand}"
                     CommandParameter="{x:Static core:CommandButtons.CatPasswordGroup}"
                     Content="Gruppen"
                     Description="Passwortgruppen verwalten"
+                    Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
+
+
+                <UI:SplitButtonItem
+                    Command="{Binding Path=CatalogInventoryTypesCommand}"
+                    CommandParameter="{x:Static core:CommandButtons.CatInventoryTypes}"
+                    Content="Inventartypen"
+                    Description="Inventartypen verwalten"
+                    Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
+
+                <UI:SplitButtonItem
+                    Command="{Binding Path=CatalogKeywordsCommand}"
+                    CommandParameter="{x:Static core:CommandButtons.CatKeywords}"
+                    Content="Schlagworte"
+                    Description="Schlagworte verwalten"
                     Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
             </UI:SplitButton>
 

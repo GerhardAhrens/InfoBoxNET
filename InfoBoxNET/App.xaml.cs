@@ -14,8 +14,6 @@
     using InfoBoxNET.Model;
     using InfoBoxNET.View;
 
-    using Inventar.Modell.Model;
-
     /// <summary>
     /// Interaction logic for App.xaml
     /// </summary>

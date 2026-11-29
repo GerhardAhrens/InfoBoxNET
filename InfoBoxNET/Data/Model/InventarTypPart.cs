@@ -13,7 +13,7 @@
 // </summary>
 //-----------------------------------------------------------------------
 
-namespace Inventar.Modell.Model
+namespace InfoBoxNET.Model
 {
     using System.Data.SQLite;
 
