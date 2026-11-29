@@ -16,6 +16,7 @@
 namespace InfoBoxNET.Model
 {
     using System;
+    using System.ComponentModel;
     using System.Data.SQLite;
     using System.Diagnostics;
 
@@ -48,9 +49,11 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.Guid)]
         public Guid Id { get; set; }
 
+        [ColumnIndex("Version", "Version", ListSortDirection.Descending)]
         [TableColumn(SQLiteDataType.Integer)]
         public int Version { get; set; }
 
+        [ColumnIndex("ObjectId", "ObjectId", ListSortDirection.Ascending)]
         [TableColumn(SQLiteDataType.Guid)]
         public Guid ObjectId { get; set; }
 

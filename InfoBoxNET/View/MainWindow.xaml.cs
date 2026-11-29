@@ -185,6 +185,16 @@
                         this.WorkContent = null;
                         this.WorkContent = (UserControl)Factory.Get<UserControlBase, CommandButtons>((CommandButtons)commandParam.MenuButton, commandParam);
                     }
+                    else if (button.In(CommandButtons.InventarOverview))
+                    {
+                        if (App.EventAgg.IsSubscription<WindowsTitelEvent>() == true)
+                        {
+                            await App.EventAgg.PublishAsync(new WindowsTitelEvent(button.ToDescription()));
+                        }
+
+                        this.WorkContent = null;
+                        this.WorkContent = (UserControl)Factory.Get<UserControlBase, CommandButtons>((CommandButtons)commandParam.MenuButton, commandParam);
+                    }
                     else if (button.In(CommandButtons.CatPasswordGroup))
                     {
                         if (App.EventAgg.IsSubscription<WindowsTitelEvent>() == true)
@@ -226,6 +236,7 @@
         {
             Factory.RegisterSingleton<CommandButtons>(CommandButtons.Home, () => new HomeUC());
             Factory.RegisterTransient<CommandButtons>(CommandButtons.Passwords, (param) => new PasswordsUC((ChangeViewEventArgs)param!));
+            Factory.RegisterTransient<CommandButtons>(CommandButtons.InventarOverview, (param) => new InventarsUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.ImportExportPasswords, (param) => new ImpExportPasswordsUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatPasswordGroup, (param) => new PasswordGroupUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.PrintDocument, (param) => new ReportingViewUC((ChangeViewEventArgs)param!));

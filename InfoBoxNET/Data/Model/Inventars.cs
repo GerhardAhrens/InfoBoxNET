@@ -81,6 +81,12 @@ namespace Inventar.Modell.Model
             }
         }
 
+        [TableColumn(SQLiteDataType.DateTime)]
+        public DateTime? EntnommenAm { get; set; }
+
+        [TableColumn(SQLiteDataType.Text)]
+        public string EntnommenGrund { get; set; }
+
         [TableColumn(SQLiteDataType.Integer)]
         public int InventarAlter { get; private set; }
 

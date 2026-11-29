@@ -16,6 +16,7 @@
 namespace InfoBoxNET.Model
 {
     using System;
+    using System.ComponentModel;
     using System.Data.SQLite;
 
     using InfoBoxNET.Core.Enums;
@@ -38,9 +39,11 @@ namespace InfoBoxNET.Model
         public Guid Id { get; set; }
 
         [TableColumn(SQLiteDataType.Guid)]
+        [ColumnIndex("ObjectId", "ObjectId", ListSortDirection.Descending)]
         public Guid ObjectId { get; set; }
 
         [TableColumn(SQLiteDataType.VarChar)]
+        [ColumnIndex("ObjectName", "ObjectName", ListSortDirection.Descending)]
         public string ObjectName { get; set; }
 
         [TableColumn(SQLiteDataType.BLOB)]
