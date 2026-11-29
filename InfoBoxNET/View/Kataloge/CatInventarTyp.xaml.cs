@@ -15,10 +15,14 @@
 
 namespace InfoBoxNET.View
 {
+    using System.ComponentModel;
+    using System.Data.SQLite;
     using System.Windows;
     using System.Windows.Controls;
+    using System.Windows.Media;
 
     using InfoBoxNET.Core;
+    using InfoBoxNET.Model;
 
     /// <summary>
     /// Interaktionslogik für CatInventarTyp.xaml
@@ -55,21 +59,33 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
-        public InfoBoxNET.Model.InventarTyp SelectedRegionItem
+        public InfoBoxNET.Model.InventarTyp SelectedInventarTypItem
         {
             get => base.GetValue<InfoBoxNET.Model.InventarTyp>();
             set => base.SetValue(value);
         }
 
-        public System.Windows.Media.Brush SelectedBrush
+        public string Title
         {
-            get => base.GetValue<System.Windows.Media.Brush>();
+            get => base.GetValue<string>();
             set => base.SetValue(value);
         }
 
-        public string GruppenText
+        public string Description
         {
             get => base.GetValue<string>();
+            set => base.SetValue(value);
+        }
+
+        public int Typ
+        {
+            get => base.GetValue<int>();
+            set => base.SetValue(value);
+        }
+
+        public bool IsAktiv
+        {
+            get => base.GetValue<bool>();
             set => base.SetValue(value);
         }
 
@@ -80,6 +96,11 @@ namespace InfoBoxNET.View
 
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
+            if ((bool)(DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject)).DefaultValue) == false)
+            {
+                this.LoadDataHandler();
+            }
+
             if (App.EventAgg.IsSubscription<StatusEvent>() == true)
             {
                 await App.EventAgg.PublishAsync(new StatusEvent("Bereit"));
@@ -119,9 +140,43 @@ namespace InfoBoxNET.View
 
         private void OnSelectedGruppe(object commandParam)
         {
+            if (commandParam is SelectionChangedInfo region)
+            {
+                if (region.SelectedItem != null && region.SelectedItems.Any() == true)
+                {
+                    InfoBoxNET.Model.InventarTyp inventarTyp = (InfoBoxNET.Model.InventarTyp)region.SelectedItems[0];
+
+                    this.Title = inventarTyp.Title;
+                    this.Description = inventarTyp.Description;
+                    this.Typ = inventarTyp.Typ;
+                    this.IsAktiv = inventarTyp.IsAktiv;
+                }
+            }
         }
 
         #endregion Command Events
 
+        private void LoadDataHandler()
+        {
+            try
+            {
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    this.InventarTypDataSource = ds.Connection.RecordSet<List<InventarTyp>>("SELECT Id, Title, Description, Typ, IsAktiv FROM TAB_InventarTyp").Get().Result;
+
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorText = ex.Message;
+                throw;
+            }
+        }
     }
 }

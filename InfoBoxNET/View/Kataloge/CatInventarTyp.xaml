@@ -41,7 +41,68 @@
             ColumnDefinitions="Auto,10,*"
             RowDefinitions="*"
             ShowGridLines="False">
-            
+            <UI:AdvancedListbox
+                x:Name="GruppeListbox"
+                Grid.Row="0"
+                Grid.Column="0"
+                Width="300"
+                HorizontalAlignment="Left"
+                ActionButtonCommand="{Binding Path=ActionDeleteCommand}"
+                ActionButtonCommandParameter="{Binding Path=SelectedRegionItem}"
+                ActionButtonImage="{StaticResource ResourceKey=IconDeleteEntry}"
+                ActionButtonVisibility="Visible"
+                DisplayMemberPath="Title"
+                DisplayMemberPathForSearch="Title"
+                HeaderText="Inventartypen"
+                ItemsSource="{Binding Path=InventarTypDataSource}"
+                SelectedIndex="0"
+                SelectedItem="{Binding Path=SelectedInventarTypItem}"
+                SelectedValuePath="Id"
+                SelectionChangedCommand="{Binding Path=SelectedGruppeItem}" />
+
+            <Grid
+                Grid.Row="0"
+                Grid.Column="2"
+                ColumnDefinitions="*,10,200"
+                RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                <UI:IconTextBox
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Height="30"
+                    VerticalAlignment="Top"
+                    IconBackground="Transparent"
+                    Text="{Binding Path=Title}"
+                    Watermark="Titel" />
+
+                <UI:IconMultilineTextBox
+                    Grid.Row="1"
+                    Margin="0,5,0,0"
+                    Icon="{StaticResource ResourceKey=IconSoftware_Note}"
+                    IconBackground="Transparent"
+                    MaxLength="1000"
+                    Text="{Binding Path=Description, UpdateSourceTrigger=PropertyChanged}"
+                    VisibleLines="3"
+                    Watermark="Anmerkung und Notizen" />
+
+                <UI:WindowNumberBox
+                    Grid.Row="2"
+                    Grid.Column="0"
+                    Width="150"
+                    Height="30"
+                    Margin="0,5,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Icon="{StaticResource ResourceKey=IntegerIcon}"
+                    NumberType="Integer"
+                    PlaceholderText="Typ-Nummer"
+                    Value="{Binding Path=Typ, UpdateSourceTrigger=PropertyChanged}" />
+
+                <UI:WindowCheckBox
+                    Grid.Row="3"
+                    Grid.Column="0"
+                    Content="Eintrag Aktivieren" />
+            </Grid>
+
         </Grid>
 
     </Grid>
