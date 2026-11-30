@@ -47,8 +47,8 @@
                 Grid.Column="0"
                 Width="300"
                 HorizontalAlignment="Left"
-                ActionButtonCommand="{Binding Path=ActionDeleteCommand}"
-                ActionButtonCommandParameter="{Binding Path=SelectedRegionItem}"
+                ActionButtonCommand="{Binding Path=DeleteRowCommand}"
+                ActionButtonCommandParameter="{Binding Path=SelectedCurrentItem}"
                 ActionButtonImage="{StaticResource ResourceKey=IconDeleteEntry}"
                 ActionButtonVisibility="Visible"
                 DisplayMemberPath="Title"
@@ -58,7 +58,7 @@
                 SelectedIndex="0"
                 SelectedItem="{Binding Path=SelectedInventarTypItem}"
                 SelectedValuePath="Id"
-                SelectionChangedCommand="{Binding Path=SelectedGruppeItem}" />
+                SelectionChangedCommand="{Binding Path=SelectedItemCommand}" />
 
             <Grid
                 Grid.Row="0"
@@ -100,7 +100,30 @@
                 <UI:WindowCheckBox
                     Grid.Row="3"
                     Grid.Column="0"
-                    Content="Eintrag Aktivieren" />
+                    Content="Eintrag Aktivieren"
+                    IsChecked="{Binding Path=IsAktiv, UpdateSourceTrigger=PropertyChanged}" />
+
+                <UI:WindowButton
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Height="40"
+                    Command="{Binding Path=AddRowCommand}"
+                    CommandParameter="{Binding Path=SelectedItem, ElementName=GruppeListbox}"
+                    Content="Hinzufügen"
+                    Image="{StaticResource ResourceKey=IconOffice_Add_64}"
+                    ImageSize="24"
+                    IsEnabled="True" />
+
+                <UI:WindowButton
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    Height="40"
+                    Command="{Binding Path=UpdateRowCommand}"
+                    CommandParameter="{Binding Path=SelectedItem, ElementName=GruppeListbox}"
+                    Content="Ändern"
+                    Image="{StaticResource ResourceKey=IconSaveData2}"
+                    ImageSize="24"
+                    IsEnabled="True" />
             </Grid>
 
         </Grid>

@@ -19,7 +19,7 @@ namespace InfoBoxNET.View
     using System.Data.SQLite;
     using System.Windows;
     using System.Windows.Controls;
-    using System.Windows.Media;
+    using System.Windows.Input;
 
     using InfoBoxNET.Core;
     using InfoBoxNET.Model;
@@ -36,10 +36,10 @@ namespace InfoBoxNET.View
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
 
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
-            this.SelectedGruppeItem = new CommandBase(commandParam => this.OnSelectedGruppe(commandParam), () => true);
-            this.ActionDeleteCommand = new CommandBase(commandParam => this.OnActionDelete(commandParam), () => true);
-            this.AddGruppeCommand = new CommandBase(commandParam => this.OnAddGruppe(commandParam), () => true);
-            this.UpdateGruppeCommand = new CommandBase(commandParam => this.OnUpdateGruppe(commandParam), () => true);
+            this.SelectedItemCommand = new CommandBase(commandParam => this.OnSelectedItem(commandParam), () => true);
+            this.DeleteRowCommand = new CommandBase(commandParam => this.OnDeleteRow(commandParam), () => true);
+            this.AddRowCommand = new CommandBase(commandParam => this.OnAddRow(commandParam), () => true);
+            this.UpdateRowCommand = new CommandBase(commandParam => this.OnUpdateRow(commandParam), () => true);
 
             this.CurrentCtorArgs = args;
             this.DataContext = this;
@@ -48,10 +48,10 @@ namespace InfoBoxNET.View
         #region Properties
         public CommandBase GoBackCommand { get; private set; }
 
-        public CommandBase SelectedGruppeItem { get; private set; }
-        public CommandBase ActionDeleteCommand { get; private set; }
-        public CommandBase AddGruppeCommand { get; private set; }
-        public CommandBase UpdateGruppeCommand { get; private set; }
+        public CommandBase SelectedItemCommand { get; private set; }
+        public CommandBase DeleteRowCommand { get; private set; }
+        public CommandBase AddRowCommand { get; private set; }
+        public CommandBase UpdateRowCommand { get; private set; }
 
         public IEnumerable<InfoBoxNET.Model.InventarTyp> InventarTypDataSource
         {
@@ -59,7 +59,7 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
-        public InfoBoxNET.Model.InventarTyp SelectedInventarTypItem
+        public InfoBoxNET.Model.InventarTyp SelectedCurrentItem
         {
             get => base.GetValue<InfoBoxNET.Model.InventarTyp>();
             set => base.SetValue(value);
@@ -90,6 +90,7 @@ namespace InfoBoxNET.View
         }
 
         private ChangeViewEventArgs CurrentCtorArgs { get; set; }
+        private MessageBase Message { get; } = new MessageBase();
         #endregion Properties
 
         #region Windows Events
@@ -126,25 +127,87 @@ namespace InfoBoxNET.View
             }
         }
 
-        private void OnUpdateGruppe(object commandParam)
+        private void OnAddRow(object commandParam)
         {
-        }
-
-        private void OnAddGruppe(object commandParam)
-        {
-        }
-
-        private void OnActionDelete(object commandParam)
-        {
-        }
-
-        private void OnSelectedGruppe(object commandParam)
-        {
-            if (commandParam is SelectionChangedInfo region)
+            if (string.IsNullOrEmpty(this.Title) == false)
             {
-                if (region.SelectedItem != null && region.SelectedItems.Any() == true)
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
                 {
-                    InfoBoxNET.Model.InventarTyp inventarTyp = (InfoBoxNET.Model.InventarTyp)region.SelectedItems[0];
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    Dictionary<string, object> parameterCollection = new();
+                    parameterCollection.Add("@Name", this.Title.Trim());
+                    int foundCount = ds.Connection.RecordSet<int>("SELECT Count(*) FROM TAB_InventarTyp WHERE Title=@Name", parameterCollection).Get().Result;
+                    if (foundCount == 0)
+                    {
+                        InventarTyp inventarTyp = new();
+                        inventarTyp.Title = this.Title.Trim();
+                        inventarTyp.Description = this.Description;
+                        inventarTyp.Typ = this.Typ;
+                        inventarTyp.IsAktiv = this.IsAktiv;
+                        inventarTyp.CreatedBy = Environment.UserName;
+                        inventarTyp.CreatedOn = DateTime.Now;
+                        ds.InsertRow<InventarTyp>(inventarTyp);
+                    }
+                    else
+                    {
+                        this.Message.ShowMessage("Katalog", "Der Inventartyp '{this.Title}' existiert bereits.");
+                    }
+
+                    this.LoadDataHandler();
+                }
+            }
+            else
+            {
+                this.Message.ShowMessage("Katalog","Geben Sie einen gültigen Inventartyp-Namen ein.");
+            }
+        }
+
+        private void OnUpdateRow(object commandParam)
+        {
+            if (commandParam is InventarTyp inventarTyp)
+            {
+                inventarTyp.Title = this.Title;
+                inventarTyp.Description = this.Description;
+                inventarTyp.Typ = this.Typ;
+                inventarTyp.IsAktiv = this.IsAktiv;
+                inventarTyp.ModifiedBy = Environment.UserName;
+                inventarTyp.ModifiedOn = DateTime.Now;
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.UpdateRow<InventarTyp>(inventarTyp);
+                }
+
+                this.LoadDataHandler(this.GruppeListbox.SelectedIndex);
+            }
+        }
+
+        private void OnDeleteRow(object commandParam)
+        {
+            if (commandParam is InventarTyp inventarTyp)
+            {
+                MessageBoxResult result = MessageBox.Show($"Wollen Sie den Eintrag '{inventarTyp.Title}' löschen?", "Eintrag löschen", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result == MessageBoxResult.Yes)
+                {
+                    /* Eintrag löschen */
+                    ID id = new ID(inventarTyp.Id);
+                    this.DeleteInventarTyp(id);
+                }
+            }
+        }
+
+        private void OnSelectedItem(object commandParam)
+        {
+            if (commandParam is SelectionChangedInfo currentItemInfo)
+            {
+                if (currentItemInfo.SelectedItem != null && currentItemInfo.SelectedItems.Any() == true)
+                {
+                    InfoBoxNET.Model.InventarTyp inventarTyp = (InfoBoxNET.Model.InventarTyp)currentItemInfo.SelectedItems[0];
 
                     this.Title = inventarTyp.Title;
                     this.Description = inventarTyp.Description;
@@ -156,7 +219,7 @@ namespace InfoBoxNET.View
 
         #endregion Command Events
 
-        private void LoadDataHandler()
+        private async void LoadDataHandler(int pos = -1)
         {
             try
             {
@@ -170,6 +233,21 @@ namespace InfoBoxNET.View
 
                     this.InventarTypDataSource = ds.Connection.RecordSet<List<InventarTyp>>("SELECT Id, Title, Description, Typ, IsAktiv FROM TAB_InventarTyp").Get().Result;
 
+                    if (pos > 0)
+                    {
+                        // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                        await Dispatcher.InvokeAsync(() =>
+                        {
+                            this.GruppeListbox.SelectedIndex = pos;
+
+                            var firstItem = this.GruppeListbox.ItemContainerGenerator.ContainerFromIndex(pos) as ListViewItem;
+                            if (firstItem != null)
+                            {
+                                firstItem.Focus();
+                                Keyboard.Focus(firstItem);
+                            }
+                        }, System.Windows.Threading.DispatcherPriority.Background);
+                    }
                 }
             }
             catch (Exception ex)
@@ -178,5 +256,35 @@ namespace InfoBoxNET.View
                 throw;
             }
         }
+
+        private void DeleteInventarTyp(ID id)
+        {
+            try
+            {
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    string sql = "DELETE FROM TAB_InventarTyp WHERE Id=@Id";
+                    Dictionary<string, object> parameterCollection = new();
+                    parameterCollection.Add("@Id", id.ToString());
+                    int rowsAffected = ds.Connection.RecordSet<int>(sql, parameterCollection).Execute().Result;
+                    if (rowsAffected > 0)
+                    {
+                        this.LoadDataHandler();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorText = ex.Message;
+                throw;
+            }
+        }
+
     }
 }
