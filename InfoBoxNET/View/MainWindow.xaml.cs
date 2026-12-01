@@ -242,6 +242,7 @@
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatPasswordGroup, (param) => new PasswordGroupUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatInventoryTypes, (param) => new CatInventarTyp((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatKeywords, (param) => new CatSchlagworte((ChangeViewEventArgs)param!));
+            //Factory.RegisterTransient<CommandButtons>(CommandButtons.CatVerkaefer, (param) => new CatVerkaefer((ChangeViewEventArgs)param!));
         }
     }
 }

@@ -44,5 +44,7 @@
         CatInventoryTypes = 31,
         [Description("Katalog Schlagworte")]
         CatKeywords = 32,
+        [Description("Katalog Verkäufer")]
+        CatVerkaefer = 33,
     }
 }
