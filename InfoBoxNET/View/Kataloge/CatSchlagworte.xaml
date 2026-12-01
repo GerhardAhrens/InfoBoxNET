@@ -22,7 +22,7 @@
             Grid.Row="0"
             Grid.ColumnSpan="2"
             ButtonSpacing="5"
-            Header="Katalog Schlagworte"
+            Header="Katalog Schlagwörter"
             ItemPadding="8,2"
             ShowBorder="True">
 
@@ -42,7 +42,40 @@
             RowDefinitions="*"
             ShowGridLines="False">
 
-        </Grid>
+            <UI:AdvancedListbox
+                x:Name="GruppeListbox"
+                Grid.Row="0"
+                Grid.Column="0"
+                Width="300"
+                HorizontalAlignment="Left"
+                ActionButtonCommand="{Binding Path=DeleteRowCommand}"
+                ActionButtonCommandParameter="{Binding Path=SelectedCurrentItem}"
+                ActionButtonImage="{StaticResource ResourceKey=IconDeleteEntry}"
+                ActionButtonVisibility="Visible"
+                DisplayMemberPath="Title"
+                DisplayMemberPathForSearch="Title"
+                HeaderText="Schlagwörter"
+                ItemsSource="{Binding Path=DataSource}"
+                SelectedIndex="0"
+                SelectedItem="{Binding Path=SelectedInventarTypItem}"
+                SelectedValuePath="Id"
+                SelectionChangedCommand="{Binding Path=SelectedItemCommand}" />
 
+            <Grid
+                Grid.Row="0"
+                Grid.Column="2"
+                ColumnDefinitions="*,10,200"
+                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                <UI:IconTextBox
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Height="30"
+                    VerticalAlignment="Top"
+                    IconBackground="Transparent"
+                    Text="{Binding Path=Title}"
+                    Watermark="Titel" />
+
+            </Grid>
+        </Grid>
     </Grid>
 </base:UserControlBase>

@@ -83,6 +83,12 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
+        public byte[] Photo
+        {
+            get => base.GetValue<byte[]>();
+            set => base.SetValue(value);
+        }
+
         public bool IsAktiv
         {
             get => base.GetValue<bool>();
@@ -148,6 +154,7 @@ namespace InfoBoxNET.View
                         inventarTyp.Title = this.Title.Trim();
                         inventarTyp.Description = this.Description;
                         inventarTyp.Typ = this.Typ;
+                        inventarTyp.Content = this.Photo;
                         inventarTyp.IsAktiv = this.IsAktiv;
                         inventarTyp.CreatedBy = Environment.UserName;
                         inventarTyp.CreatedOn = DateTime.Now;
@@ -174,6 +181,7 @@ namespace InfoBoxNET.View
                 inventarTyp.Title = this.Title;
                 inventarTyp.Description = this.Description;
                 inventarTyp.Typ = this.Typ;
+                inventarTyp.Content = this.Photo;
                 inventarTyp.IsAktiv = this.IsAktiv;
                 inventarTyp.ModifiedBy = Environment.UserName;
                 inventarTyp.ModifiedOn = DateTime.Now;
@@ -213,6 +221,7 @@ namespace InfoBoxNET.View
                     this.Description = inventarTyp.Description;
                     this.Typ = inventarTyp.Typ;
                     this.IsAktiv = inventarTyp.IsAktiv;
+                    this.Photo = inventarTyp.Content;
                 }
             }
         }
@@ -231,7 +240,7 @@ namespace InfoBoxNET.View
                         return;
                     }
 
-                    this.InventarTypDataSource = ds.Connection.RecordSet<List<InventarTyp>>("SELECT Id, Title, Description, Typ, IsAktiv FROM TAB_InventarTyp").Get().Result;
+                    this.InventarTypDataSource = ds.Connection.RecordSet<List<InventarTyp>>("SELECT Id, Title, Description, Typ, IsAktiv, Content FROM TAB_InventarTyp").Get().Result;
 
                     if (pos > 0)
                     {

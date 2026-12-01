@@ -64,7 +64,7 @@
                 Grid.Row="0"
                 Grid.Column="2"
                 ColumnDefinitions="*,10,200"
-                RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                 <UI:IconTextBox
                     Grid.Row="0"
                     Grid.Column="0"
@@ -104,7 +104,7 @@
                     IsChecked="{Binding Path=IsAktiv, UpdateSourceTrigger=PropertyChanged}" />
 
                 <UI:WindowButton
-                    Grid.Row="0"
+                    Grid.Row="4"
                     Grid.Column="2"
                     Height="40"
                     Command="{Binding Path=AddRowCommand}"
@@ -115,7 +115,7 @@
                     IsEnabled="True" />
 
                 <UI:WindowButton
-                    Grid.Row="1"
+                    Grid.Row="5"
                     Grid.Column="2"
                     Height="40"
                     Command="{Binding Path=UpdateRowCommand}"
@@ -124,6 +124,16 @@
                     Image="{StaticResource ResourceKey=IconSaveData2}"
                     ImageSize="24"
                     IsEnabled="True" />
+
+                <UI:ImageBox
+                    Grid.Row="0"
+                    Grid.RowSpan="5"
+                    Grid.Column="2"
+                    Width="195"
+                    Height="195"
+                    VerticalAlignment="Top"
+                    ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}" />
+
             </Grid>
 
         </Grid>

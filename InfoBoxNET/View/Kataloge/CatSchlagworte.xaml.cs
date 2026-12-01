@@ -15,10 +15,13 @@
 
 namespace InfoBoxNET.View
 {
+    using System.ComponentModel;
+    using System.Data.SQLite;
     using System.Windows;
     using System.Windows.Controls;
 
     using InfoBoxNET.Core;
+    using InfoBoxNET.Model;
 
     /// <summary>
     /// Interaktionslogik für CatSchlagworte.xaml
@@ -32,6 +35,8 @@ namespace InfoBoxNET.View
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
 
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
+            this.SelectedItemCommand = new CommandBase(commandParam => this.OnSelectedItem(commandParam), () => true);
+            this.DeleteRowCommand = new CommandBase(commandParam => this.OnDeleteRow(commandParam), () => true);
 
             this.CurrentCtorArgs = args;
             this.DataContext = this;
@@ -39,14 +44,54 @@ namespace InfoBoxNET.View
 
         #region Properties
         public CommandBase GoBackCommand { get; private set; }
-        
+        public CommandBase SelectedItemCommand { get; private set; }
+        public CommandBase DeleteRowCommand { get; private set; }
+        public CommandBase AddRowCommand { get; private set; }
+        public CommandBase UpdateRowCommand { get; private set; }
+
+        public IEnumerable<InfoBoxNET.Model.Schlagwoerter> DataSource
+        {
+            get => base.GetValue<IEnumerable<InfoBoxNET.Model.Schlagwoerter>>();
+            set => base.SetValue(value);
+        }
+
+        public InfoBoxNET.Model.Schlagwoerter SelectedCurrentItem
+        {
+            get => base.GetValue<InfoBoxNET.Model.Schlagwoerter>();
+            set => base.SetValue(value);
+        }
+
+        public string Title
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value);
+        }
+
+        public string Rubrik
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value);
+        }
+
+        public bool IsAktiv
+        {
+            get => base.GetValue<bool>();
+            set => base.SetValue(value);
+        }
+
         private ChangeViewEventArgs CurrentCtorArgs { get; set; }
+        private MessageBase Message { get; } = new MessageBase();
         #endregion Properties
 
         #region Windows Events
 
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
+            if ((bool)(DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject)).DefaultValue) == false)
+            {
+                this.LoadDataHandler();
+            }
+
             if (App.EventAgg.IsSubscription<StatusEvent>() == true)
             {
                 await App.EventAgg.PublishAsync(new StatusEvent("Bereit"));
@@ -71,7 +116,109 @@ namespace InfoBoxNET.View
                 }
             }
         }
+
+        private void OnAddRow(object commandParam)
+        {
+
+        }
+        private void OnDeleteRow(object commandParam)
+        {
+            if (commandParam is InventarTyp inventarTyp)
+            {
+                MessageBoxResult result = MessageBox.Show($"Wollen Sie den Eintrag '{inventarTyp.Title}' löschen?", "Eintrag löschen", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result == MessageBoxResult.Yes)
+                {
+                    /* Eintrag löschen */
+                    ID id = new ID(inventarTyp.Id);
+                    this.DeleteSchlagwoerter(id);
+                }
+            }
+        }
+
+        private void OnSelectedItem(object commandParam)
+        {
+            if (commandParam is SelectionChangedInfo currentItemInfo)
+            {
+                if (currentItemInfo.SelectedItem != null && currentItemInfo.SelectedItems.Any() == true)
+                {
+                    InfoBoxNET.Model.Schlagwoerter keyWords = (InfoBoxNET.Model.Schlagwoerter)currentItemInfo.SelectedItems[0];
+
+                    this.Title = keyWords.Title;
+                    this.Rubrik = keyWords.Rubrik;
+                    this.IsAktiv = keyWords.IsAktiv;
+                }
+            }
+        }
+
         #endregion Command Events
 
+        private async void LoadDataHandler(int pos = -1)
+        {
+            try
+            {
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    this.DataSource = ds.Connection.RecordSet<List<Schlagwoerter>>("SELECT Id, Title, Rubrik, IsAktiv FROM TAB_Schlagwoerter").Get().Result;
+
+                    if (pos > 0)
+                    {
+                        // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                        await Dispatcher.InvokeAsync(() =>
+                        {
+                            /*
+                            this.GruppeListbox.SelectedIndex = pos;
+
+                            var firstItem = this.GruppeListbox.ItemContainerGenerator.ContainerFromIndex(pos) as ListViewItem;
+                            if (firstItem != null)
+                            {
+                                firstItem.Focus();
+                                Keyboard.Focus(firstItem);
+                            }
+                            */
+                        }, System.Windows.Threading.DispatcherPriority.Background);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorText = ex.Message;
+                throw;
+            }
+        }
+
+        private void DeleteSchlagwoerter(ID id)
+        {
+            try
+            {
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    string sql = "DELETE FROM TAB_Schlagwoerter WHERE Id=@Id";
+                    Dictionary<string, object> parameterCollection = new();
+                    parameterCollection.Add("@Id", id.ToString());
+                    int rowsAffected = ds.Connection.RecordSet<int>(sql, parameterCollection).Execute().Result;
+                    if (rowsAffected > 0)
+                    {
+                        this.LoadDataHandler();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorText = ex.Message;
+                throw;
+            }
+        }
     }
 }
