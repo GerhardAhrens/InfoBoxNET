@@ -167,7 +167,7 @@
                     Command="{Binding Path=CatalogVerkaeferCommand}"
                     CommandParameter="{x:Static core:CommandButtons.CatVerkaefer}"
                     Content="Verkäufer"
-                    Description="Verkäufer verwalten"
+                    Description="Shop/Laden verwalten"
                     Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
             </UI:SplitButton>
 

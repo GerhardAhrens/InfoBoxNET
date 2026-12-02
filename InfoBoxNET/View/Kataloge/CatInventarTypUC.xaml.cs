@@ -27,10 +27,9 @@ namespace InfoBoxNET.View
     /// <summary>
     /// Interaktionslogik für CatInventarTyp.xaml
     /// </summary>
-    public partial class CatInventarTyp : UserControlBase
+    public partial class CatInventarTypUC : UserControlBase
     {
-        public CatInventarTyp(ChangeViewEventArgs args) : base(typeof(CatInventarTyp))
-
+        public CatInventarTypUC(ChangeViewEventArgs args) : base(typeof(CatInventarTypUC))
         {
             this.InitializeComponent();
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
@@ -53,7 +52,7 @@ namespace InfoBoxNET.View
         public CommandBase AddRowCommand { get; private set; }
         public CommandBase UpdateRowCommand { get; private set; }
 
-        public IEnumerable<InfoBoxNET.Model.InventarTyp> InventarTypDataSource
+        public IEnumerable<InfoBoxNET.Model.InventarTyp> DataSource
         {
             get => base.GetValue<IEnumerable<InfoBoxNET.Model.InventarTyp>>();
             set => base.SetValue(value);
@@ -90,6 +89,12 @@ namespace InfoBoxNET.View
         }
 
         public bool IsAktiv
+        {
+            get => base.GetValue<bool>();
+            set => base.SetValue(value);
+        }
+
+        public bool DataNotFound
         {
             get => base.GetValue<bool>();
             set => base.SetValue(value);
@@ -162,7 +167,7 @@ namespace InfoBoxNET.View
                     }
                     else
                     {
-                        this.Message.ShowMessage("Katalog", "Der Inventartyp '{this.Title}' existiert bereits.");
+                        this.Message.ShowMessage("Katalog", $"Der Inventartyp '{this.Title}' existiert bereits.");
                     }
 
                     this.LoadDataHandler();
@@ -240,8 +245,8 @@ namespace InfoBoxNET.View
                         return;
                     }
 
-                    this.InventarTypDataSource = ds.Connection.RecordSet<List<InventarTyp>>("SELECT Id, Title, Description, Typ, IsAktiv, Content FROM TAB_InventarTyp").Get().Result;
-
+                    this.DataSource = ds.Connection.RecordSet<List<InventarTyp>>("SELECT Id, Title, Description, Typ, IsAktiv, Content FROM TAB_InventarTyp").Get().Result;
+                    this.DataNotFound = (this.DataSource != null || this.DataSource?.Any() == false);
                     if (pos > 0)
                     {
                         // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat

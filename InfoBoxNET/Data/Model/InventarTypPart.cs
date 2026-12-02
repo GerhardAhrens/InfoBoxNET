@@ -23,7 +23,7 @@ namespace InfoBoxNET.Model
         {
             get
             {
-                return $"{this.Title}-{this.Typ}";
+                return $"{this.Typ} - {this.Title}";
             }
         }
 

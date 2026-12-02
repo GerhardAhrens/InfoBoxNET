@@ -1,5 +1,5 @@
 <base:UserControlBase
-    x:Class="InfoBoxNET.View.CatInventarTyp"
+    x:Class="InfoBoxNET.View.CatSalesUC"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:UI="clr-namespace:System.Windows.Controls"
@@ -22,7 +22,7 @@
             Grid.Row="0"
             Grid.ColumnSpan="2"
             ButtonSpacing="5"
-            Header="Katalog Inventartypen"
+            Header="Katalog 'Gekauft bei ...'"
             ItemPadding="8,2"
             ShowBorder="True">
 
@@ -34,7 +34,6 @@
         </UI:MenuBar>
 
         <!--#endregion Hauptmenübar-->
-
         <Grid
             Grid.Row="1"
             Grid.Column="0"
@@ -51,14 +50,24 @@
                 ActionButtonCommandParameter="{Binding Path=SelectedCurrentItem}"
                 ActionButtonImage="{StaticResource ResourceKey=IconDeleteEntry}"
                 ActionButtonVisibility="Visible"
-                DisplayMemberPath="Title"
                 DisplayMemberPathForSearch="Title"
-                HeaderText="Inventartypen"
-                ItemsSource="{Binding Path=InventarTypDataSource}"
+                HeaderText="Schlagwörter"
+                ItemsSource="{Binding Path=DataSource}"
                 SelectedIndex="0"
                 SelectedItem="{Binding Path=SelectedInventarTypItem}"
                 SelectedValuePath="Id"
-                SelectionChangedCommand="{Binding Path=SelectedItemCommand}" />
+                SelectionChangedCommand="{Binding Path=SelectedItemCommand}">
+                <UI:AdvancedListbox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <Run Text="{Binding Path=Title}" />
+                            <Run Text=" (" />
+                            <Run Text="{Binding Path=Typ}" />
+                            <Run Text=")" />
+                        </TextBlock>
+                    </DataTemplate>
+                </UI:AdvancedListbox.ItemTemplate>
+            </UI:AdvancedListbox>
 
             <Grid
                 Grid.Row="0"
@@ -69,9 +78,10 @@
                     Grid.Row="0"
                     Grid.Column="0"
                     Height="30"
+                    Margin="0,5,0,0"
                     VerticalAlignment="Top"
                     IconBackground="Transparent"
-                    Text="{Binding Path=Title}"
+                    Text="{Binding Path=Title, UpdateSourceTrigger=PropertyChanged}"
                     Watermark="Titel" />
 
                 <UI:IconMultilineTextBox
@@ -80,9 +90,9 @@
                     Icon="{StaticResource ResourceKey=IconSoftware_Note}"
                     IconBackground="Transparent"
                     MaxLength="1000"
-                    Text="{Binding Path=Description, UpdateSourceTrigger=PropertyChanged}"
+                    Text="{Binding Path=Adresse, UpdateSourceTrigger=PropertyChanged}"
                     VisibleLines="3"
-                    Watermark="Anmerkung und Notizen" />
+                    Watermark="Adresse" />
 
                 <UI:WindowNumberBox
                     Grid.Row="2"
@@ -102,6 +112,15 @@
                     Grid.Column="0"
                     Content="Eintrag Aktivieren"
                     IsChecked="{Binding Path=IsAktiv, UpdateSourceTrigger=PropertyChanged}" />
+
+                <UI:ImageBox
+                    Grid.Row="0"
+                    Grid.RowSpan="5"
+                    Grid.Column="2"
+                    Width="195"
+                    Height="195"
+                    VerticalAlignment="Top"
+                    ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}" />
 
                 <UI:WindowButton
                     Grid.Row="4"
@@ -123,20 +142,9 @@
                     Content="Ändern"
                     Image="{StaticResource ResourceKey=IconSaveData2}"
                     ImageSize="24"
-                    IsEnabled="True" />
-
-                <UI:ImageBox
-                    Grid.Row="0"
-                    Grid.RowSpan="5"
-                    Grid.Column="2"
-                    Width="195"
-                    Height="195"
-                    VerticalAlignment="Top"
-                    ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}" />
-
+                    IsEnabled="True" />            
             </Grid>
 
         </Grid>
-
     </Grid>
 </base:UserControlBase>

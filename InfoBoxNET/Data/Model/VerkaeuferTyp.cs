@@ -65,6 +65,10 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.Boolean)]
         public bool IsAktiv { get; set; }
 
+        [TableColumn(SQLiteDataType.BLOB)]
+        public byte[] Content { get; set; }
+
+
         [TableColumn(SQLiteDataType.Text, 50)]
         public string CreatedBy { get; set; }
 

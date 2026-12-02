@@ -936,6 +936,57 @@
     <!--#endregion Main Menü Symbole-->
 
     <!--#region Icons für verschiedene Funktion-->
+    <DrawingImage x:Key="FilingCabinetIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Schrankkorpus  -->
+                <GeometryDrawing Brush="#FFF5F5F5" Geometry="M5,2.5 H19 C20.1,2.5 21,3.4 21,4.5 V19.5 C21,20.6 20.1,21.5 19,21.5 H5 C3.9,21.5 3,20.6 3,19.5 V4.5 C3,3.4 3.9,2.5 5,2.5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Obere Schublade  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M5,4.5 H19 V9 H5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF707070" Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Mittlere Schublade  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M5,9.5 H19 V14 H5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF707070" Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Untere Schublade  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M5,14.5 H19 V19.5 H5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF707070" Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Griff obere Schublade  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M9,6 H15 V7.2 H9 Z" />
+
+                <!--  Griff mittlere Schublade  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M9,11 H15 V12.2 H9 Z" />
+
+                <!--  Griff untere Schublade  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M9,16.2 H15 V17.4 H9 Z" />
+
+                <!--  Kleine Karteikarten-Markierung  -->
+                <GeometryDrawing Brush="#FF606060" Geometry="M6.5,6 H7.5 V7.2 H6.5 Z M6.5,11 H7.5 V12.2 H6.5 Z M6.5,16.2 H7.5 V17.4 H6.5 Z" />
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
     <DrawingImage x:Key="IntegerIcon">
         <DrawingImage.Drawing>
             <DrawingGroup>
