@@ -80,7 +80,6 @@
                 {
                     await App.EventAgg.PublishAsync(new StatusEvent($"Bereit; {t.TotalMilliseconds:N1} ms"));
                 }
-
             }
             catch (Exception ex)
             {

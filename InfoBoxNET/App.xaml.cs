@@ -298,6 +298,30 @@
             sqliteConnection.RecordSet<int>(createSQL).Execute();
         }
 
+        /*
+            CREATE VIEW IF NOT EXISTS VW_Inventar AS
+            SELECT
+                I.Id,
+                I.Title,
+                I.Description,
+
+                -- InventarTyp
+                I.InventarTyp,
+                IT.Title AS InventarTypTitle,
+
+                -- VerkäuferTyp
+                I.VerkauftTyp,
+                VT.Title AS VerkaeuferTypTitle
+
+            FROM TAB_Inventar AS I
+
+            LEFT JOIN TAB_InventarTyp AS IT
+                ON I.InventarTyp = IT.Typ
+
+            LEFT JOIN TAB_VerkaeuferTyp AS VT
+            ON I.VerkauftTyp = VT.Typ;
+         */
+
         /// <summary>
         /// Darstellen einer Fehlermeldung mit eventueller Exception, die Applikationsweit verwendet werden kann, 
         /// um Fehler an den Benutzer anzuzeigen, z.B. bei einem unerwarteten Fehler, etc.

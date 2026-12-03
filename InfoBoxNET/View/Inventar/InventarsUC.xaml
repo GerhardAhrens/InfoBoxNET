@@ -11,6 +11,17 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Style x:Key="RowNumberStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Foreground" Value="Green" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="0,0,6,0" />
+        </Style>
+    </UserControl.Resources>
+
     <Grid
         x:Name="gridMain"
         Background="WhiteSmoke"
@@ -31,8 +42,156 @@
                 CommandParameter="{x:Static core:CommandButtons.GoBack}"
                 Image="{StaticResource ResourceKey=IconGoBack}"
                 ToolTipText="Zurück zum Hauptmenü" />
+
+            <UI:MenuButton
+                Command="{Binding Path=AddEntryCommand}"
+                CommandParameter="{x:Static core:CommandButtons.AddEntry}"
+                Image="{StaticResource ResourceKey=IconAddEntry}"
+                ToolTipText="Eintrag hinzufügen" />
+
+            <UI:MenuButton
+                Command="{Binding Path=DeleteEntryCommand}"
+                CommandParameter="{x:Static core:CommandButtons.DeleteEntry}"
+                Image="{StaticResource ResourceKey=IconDeleteEntry}"
+                ToolTipText="Eintrag löschen" />
         </UI:MenuBar>
 
         <!--#endregion Hauptmenübar-->
+        <UI:AdvancedTabControl
+            x:Name="PasswordsTabControl"
+            Grid.Row="1"
+            SelectionChangedCommand="{Binding Path=SelectionTabChangedCommand}">
+            <UI:AdvancedTabControl.Resources>
+
+                <Style TargetType="{x:Type TabItem}">
+                    <!--  Fehler 1 Behebung: Das Tag-Property sauber initialisieren  -->
+                    <Setter Property="Tag" Value="" />
+
+                    <!--  Fehler 2 Behebung: Explizites Setter.Value hinzufügen  -->
+                    <Setter Property="HeaderTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <!--  Grid ist jetzt sauber innerhalb des DataTemplates gekapselt  -->
+                                <Grid Margin="2,0,2,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  Register-Beschriftung  -->
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding}" />
+
+                                    <!--  Schließen-Button  -->
+                                    <Button
+                                        Grid.Column="1"
+                                        Width="16"
+                                        Height="16"
+                                        Padding="0"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Content="×"
+                                        Cursor="Hand"
+                                        FontSize="14"
+                                        FontWeight="Bold">
+
+                                        <Button.Command>
+                                            <Binding Path="CloseTabCommand" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type UserControl}}" />
+                                        </Button.Command>
+
+                                        <Button.CommandParameter>
+                                            <Binding RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type TabItem}}" />
+                                        </Button.CommandParameter>
+
+                                        <Button.Style>
+                                            <Style TargetType="{x:Type Button}">
+                                                <Setter Property="Foreground" Value="#FF7F7F7F" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Foreground" Value="Red" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </UI:AdvancedTabControl.Resources>
+
+            <UI:AdvancedTabItem Header="Inventar Übersicht">
+                <Grid Background="AliceBlue" RowDefinitions="Auto,*,Auto">
+                    <!--  Content for the Inventar Übersicht tab  -->
+                    <UI:FilterRow
+                        Grid.Row="0"
+                        Width="{Binding Path=ActualWidth, ElementName=lvwMain}"
+                        Height="30"
+                        Margin="10,0,0,-8"
+                        VerticalAlignment="Bottom"
+                        ListView="{Binding ElementName=lvwMain}" />
+
+                    <UI:AdvancedListView
+                        x:Name="lvwMain"
+                        Grid.Row="1"
+                        Margin="0,10,0,10"
+                        Background="WhiteSmoke"
+                        ItemsSource="{Binding Path=DialogDataView}"
+                        RowNumberHeader="*"
+                        RowNumberTextStyle="{StaticResource RowNumberStyle}"
+                        SelectionMode="Single"
+                        ShowRowNumbers="True">
+                        <ListView.View>
+                            <GridView>
+                                <UI:AdvancedGridViewColumn
+                                    Width="100"
+                                    DisplayMemberBinding="{Binding Path=Title}"
+                                    FilterType="Text"
+                                    Header="Titel"
+                                    ShowFilter="True"
+                                    SortMemberPath="Title" />
+
+                                <UI:AdvancedGridViewColumn
+                                    Width="200"
+                                    DisplayMemberBinding="{Binding Path=Description}"
+                                    FilterType="Text"
+                                    Header="Beschreibung"
+                                    ShowFilter="True"
+                                    SortMemberPath="Description" />
+
+                                <UI:AdvancedGridViewColumn
+                                    Width="100"
+                                    DisplayMemberBinding="{Binding Path=InventarTypTitle}"
+                                    FilterType="Text"
+                                    Header="Inventartyp"
+                                    ShowFilter="True"
+                                    SortMemberPath="InventarTypTitle" />
+
+                                <UI:AdvancedGridViewColumn
+                                    Width="100"
+                                    DisplayMemberBinding="{Binding Path=VerkaeuferTypTitle}"
+                                    FilterType="Text"
+                                    Header="Shop/Laden"
+                                    ShowFilter="True"
+                                    SortMemberPath="VerkaeuferTypTitle" />
+                            </GridView>
+                        </ListView.View>
+                    </UI:AdvancedListView>
+
+                    <UI:StatusListView
+                        Grid.Row="2"
+                        Height="20"
+                        Margin="0,-10,0,0"
+                        ListView="{Binding ElementName=lvwMain}" />
+                </Grid>
+            </UI:AdvancedTabItem>
+        </UI:AdvancedTabControl>
+
     </Grid>
 </base:UserControlBase>

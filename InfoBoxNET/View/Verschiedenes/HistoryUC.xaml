@@ -19,7 +19,6 @@
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Padding" Value="0,0,6,0" />
         </Style>
-
     </UserControl.Resources>
 
     <Grid Background="AliceBlue" RowDefinitions="Auto,*,Auto">

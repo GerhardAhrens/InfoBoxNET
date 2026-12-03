@@ -107,15 +107,15 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
-        public bool IsLoadingOverlay
-        {
-            get => base.GetValue<bool>();
-            set => base.SetValue(value);
-        }
-
         public IEnumerable<Region> RegionSource
         {
             get => base.GetValue<IEnumerable<Region>>();
+            set => base.SetValue(value);
+        }
+
+        public bool IsLoadingOverlay
+        {
+            get => base.GetValue<bool>();
             set => base.SetValue(value);
         }
 
