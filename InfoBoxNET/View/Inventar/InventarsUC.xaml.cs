@@ -22,6 +22,8 @@ namespace InfoBoxNET.View
     using System.Windows.Controls;
     using System.Windows.Data;
     using System.Windows.Input;
+    using System.Windows.Markup;
+    using System.Windows.Media;
 
     using InfoBoxNET.Core;
     using InfoBoxNET.Model;
@@ -38,13 +40,32 @@ namespace InfoBoxNET.View
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
 
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
+            this.AddEntryCommand = new CommandBase(commandParam => this.OnAddEntry(commandParam), () => true);
+            this.DeleteEntryCommand = new CommandBase(commandParam => this.OnDeleteEntry(commandParam), () => true);
+            this.DoubleClickEntryCommand = new CommandBase(commandParam => this.OnDoubleClickEntry(commandParam), () => true);
+            this.SelectEntryCommand = new CommandBase(commandParam => this.OnSelectEntry(commandParam), () => true);
+            this.SelectionTabChangedCommand = new CommandBase(commandParam => this.OnSelectionTabChanged(commandParam), () => true);
+            this.CloseTabCommand = new CommandBase(commandParam => this.OnCloseTab(commandParam), () => true);
 
             this.CurrentCtorArgs = args;
             this.DataContext = this;
         }
 
+
         #region Properties
         public CommandBase GoBackCommand { get; private set; }
+        public CommandBase AddEntryCommand { get; private set; }
+        public CommandBase DeleteEntryCommand { get; private set; }
+        public CommandBase DoubleClickEntryCommand { get; private set; }
+        public CommandBase SelectEntryCommand { get; private set; }
+        public CommandBase SelectionTabChangedCommand { get; private set; }
+        public CommandBase CloseTabCommand { get; private set; }
+
+        public ID Id
+        {
+            get => base.GetValue<ID>();
+            set => base.SetValue(value);
+        }
 
         public ICollectionView DialogDataView
         {
@@ -52,9 +73,9 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
-        public History CurrentSelectedItem
+        public object CurrentSelectedItem
         {
-            get => base.GetValue<History>();
+            get => base.GetValue<object>();
             set => base.SetValue(value);
         }
 
@@ -108,6 +129,79 @@ namespace InfoBoxNET.View
                 }
             }
         }
+
+        private void OnAddEntry(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.AddEntry)
+            {
+
+            }
+        }
+
+        private void OnDeleteEntry(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.DeleteEntry)
+            {
+
+            }
+        }
+
+        private void OnSelectEntry(object commandParam)
+        {
+            if (commandParam is DataRowView inventar)
+            {
+                this.Id = inventar["Id"] as ID;
+            }
+        }
+
+        private async void OnDoubleClickEntry(object commandParam)
+        {
+            if (commandParam != null && commandParam is DataRowView inventar)
+            {
+                AdvancedTabItem inventarTab = new AdvancedTabItem()
+                {
+                    Header = $"Eintrag [{inventar["Title"]}]",
+                    HeaderImage = CreateDrawingImageFromString(),
+                };
+
+                inventarTab.Name = CommandButtons.InventarOverview.ToString();
+                bool isTabFound = InventarsTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == inventarTab.Header.ToString());
+                if (isTabFound == false)
+                {
+                    inventarTab.Content = new InventarDetailUC((DataRowView)this.CurrentSelectedItem, DataRowAction.Change);
+                    this.InventarsTabControl.Items.Add(inventarTab);
+
+                    if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                    {
+                        await App.EventAgg.PublishAsync(new StatusEvent($"Bereit"));
+                    }
+                }
+
+                this.InventarsTabControl.SelectedItem = inventarTab;
+            }
+        }
+
+        private void OnSelectionTabChanged(object commandParam)
+        {
+            if (commandParam is SelectionChangedEventArgs tabControl)
+            {
+                AdvancedTabControl tab = (AdvancedTabControl)tabControl.Source;
+                AdvancedTabItem selectedTab = tab.SelectedItem as AdvancedTabItem;
+                if (selectedTab != null && selectedTab.Tag is Inventars rowView)
+                {
+                    selectedTab.Content = new InventarDetailUC((DataRowView)this.CurrentSelectedItem, DataRowAction.Change);
+                }
+            }
+        }
+
+        private async void OnCloseTab(object commandParam)
+        {
+            if (commandParam is AdvancedTabItem tabItem)
+            {
+
+            }
+        }
+
         #endregion Command Events
 
         private async void LoadDataHandler(bool reloadWithFilter = false)
@@ -156,5 +250,87 @@ namespace InfoBoxNET.View
                 throw;
             }
         }
+
+        private DrawingImage CreateDrawingImageFromString()
+        {
+            return (DrawingImage)XamlReader.Parse(GetIconText());
+        }
+
+        private string GetIconText()
+        {
+            string iconText = string.Empty;
+
+            iconText = @"
+                    <DrawingImage
+                        xmlns = ""http://schemas.microsoft.com/winfx/2006/xaml/presentation"">
+                        <DrawingImage.Drawing>
+                            <DrawingGroup>
+
+                                <!--  Hintere Box links  -->
+                                <GeometryDrawing Brush=""#FFFFFFFF"" Geometry=""M3,5 L9,2 L15,5 L9,8 Z"">
+                                    <GeometryDrawing.Pen>
+                                        <Pen
+                                            Brush=""#FF606060""
+                                            LineJoin=""Round""
+                                            Thickness=""1.3"" />
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+
+                                <GeometryDrawing Brush=""#FFE3E3E3"" Geometry=""M3,5 L9,8 V14 L3,11 Z"">
+                                    <GeometryDrawing.Pen>
+                                        <Pen
+                                            Brush=""#FF606060""
+                                            LineJoin=""Round""
+                                            Thickness=""1.3"" />
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+
+                                <GeometryDrawing Brush=""#FFF5F5F5"" Geometry=""M9,8 L15,5 V11 L9,14 Z"">
+                                    <GeometryDrawing.Pen>
+                                        <Pen
+                                            Brush=""#FF606060""
+                                            LineJoin=""Round""
+                                            Thickness=""1.3"" />
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+
+                                <!--  Vordere Box  -->
+                                <GeometryDrawing Brush=""#FFFFFFFF"" Geometry=""M9,11 L15,8 L21,11 L15,14 Z"">
+                                    <GeometryDrawing.Pen>
+                                        <Pen
+                                            Brush=""#FF606060""
+                                            LineJoin=""Round""
+                                            Thickness=""1.3"" />
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+
+                                <GeometryDrawing Brush=""#FFE3E3E3"" Geometry=""M9,11 L15,14 V21 L9,18 Z"">
+                                    <GeometryDrawing.Pen>
+                                        <Pen
+                                            Brush=""#FF606060""
+                                            LineJoin=""Round""
+                                            Thickness=""1.3"" />
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+
+                                <GeometryDrawing Brush=""#FFF5F5F5"" Geometry=""M15,14 L21,11 V18 L15,21 Z"">
+                                    <GeometryDrawing.Pen>
+                                        <Pen
+                                            Brush=""#FF606060""
+                                            LineJoin=""Round""
+                                            Thickness=""1.3"" />
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+
+                                <!--  Blaue Bestandsmarkierung  -->
+                                <GeometryDrawing Brush=""#FF1976D2"" Geometry=""M12,15 H14 V17 H12 Z"" />
+
+                            </DrawingGroup>
+                        </DrawingImage.Drawing>
+                    </DrawingImage>";
+
+            return iconText;
+        }
+
     }
 }

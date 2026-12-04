@@ -304,6 +304,9 @@
                 I.Id,
                 I.Title,
                 I.Description,
+                I.KaufBetrag,
+                I.GekauftAm,
+                I.Ablageort,
 
                 -- InventarTyp
                 I.InventarTyp,

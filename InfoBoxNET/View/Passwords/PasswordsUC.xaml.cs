@@ -74,8 +74,8 @@ namespace InfoBoxNET.View
         public CommandBase SelectEntryCommand { get; private set; }
         public CommandBase FilterButtonCommand { get; private set; }
         public CommandBase SelectionTabChangedCommand { get; private set; }
-        public CommandBase CloseTabCommand { get; private set; }
         public CommandBase HistoryEntryCommand { get; private set; }
+        public CommandBase CloseTabCommand { get; private set; }
 
         public ID Id
         {
