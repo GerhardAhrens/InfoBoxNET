@@ -119,6 +119,9 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.VarChar)]
         public string Region { get; set; }
 
+        [TableColumn(SQLiteDataType.VarChar)]
+        public string Risikobewertung { get; set; }
+
         [TableColumn(SQLiteDataType.DateTime)]
         public DateTime LastExport { get; set; }
 

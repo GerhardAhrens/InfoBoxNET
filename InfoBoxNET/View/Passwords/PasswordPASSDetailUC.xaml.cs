@@ -18,6 +18,7 @@
 
 namespace InfoBoxNET.View
 {
+    using System.Collections.ObjectModel;
     using System.Data;
     using System.Data.SQLite;
     using System.Windows;
@@ -90,6 +91,18 @@ namespace InfoBoxNET.View
             set => base.SetValue(value, this.ChangeValue);
         }
 
+        public ObservableCollection<string> RisikobewertungSource
+        {
+            get => base.GetValue<ObservableCollection<string>>();
+            set => base.SetValue(value);
+        }
+
+        public string Risikobewertung
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value, this.ChangeValue);
+        }
+
         private void ChangeValue(object arg1, string arg2)
         {
             if (arg2 == nameof(this.Photo))
@@ -107,6 +120,18 @@ namespace InfoBoxNET.View
             if (arg2 == nameof(this.SelectedSymbol))
             {
                 this.CurrentRow.Symbol = arg1;
+            }
+        }
+
+        private void ChangeValue(string arg1, string arg2)
+        {
+            if (arg2 == nameof(this.Username))
+            {
+                this.CurrentRow.Username = arg1;
+            }
+            else if (arg2 == nameof(this.Risikobewertung))
+            {
+                this.CurrentRow.Risikobewertung = arg1;
             }
         }
 
@@ -128,6 +153,8 @@ namespace InfoBoxNET.View
                 this.SymbolSource = sl.GetSymbols();
             }
 
+            this.RisikobewertungSource = new ObservableCollection<string> { "Niedrig", "Mittel", "Hoch" };
+
             if (this.CurrentRow != null && this.RowAction == DataRowAction.Change)
             {
                 using (DatabaseService ds = new DatabaseService(App.DatabasePath))
@@ -139,7 +166,8 @@ namespace InfoBoxNET.View
                     }
 
                     this.RegionSource = ds.Connection.RecordSet<List<Region>>(ds.SelectRows<Region>()).Get().Result;
-
+                    this.Photo = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectId = '{this.CurrentRow.Id.ToString()}'").Get().Result;
+                    this.CurrentRow.Photo = this.Photo;
                 }
 
                 this.HorizontalImageList.SelectedValue = this.CurrentRow.Symbol;

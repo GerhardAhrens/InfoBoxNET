@@ -495,6 +495,7 @@ namespace InfoBoxNET.View
             if (commandParam is PasswordPin rowView)
             {
                 this.Id = rowView.Id;
+                this.RowPosition = this.lvwMain.SelectedIndex;
             }
         }
 
@@ -651,6 +652,7 @@ namespace InfoBoxNET.View
                     this.PasswordsTabControl.Items.Remove(tabItem);
                 }
 
+                this.LoadDataHandler(true, this.RowPosition);
                 this.IsLoadingDetail = Visibility.Visible;
             }
         }
@@ -772,7 +774,7 @@ namespace InfoBoxNET.View
         #endregion Command Events
 
         #region Load Data and Filter
-        private async void LoadDataHandler(bool reloadWithFilter = false)
+        private async void LoadDataHandler(bool reloadWithFilter = false, int pos = -1)
         {
             try
             {
@@ -830,7 +832,23 @@ namespace InfoBoxNET.View
                             this.DialogDataView.SortDescriptions.Add(new SortDescription("AccessTyp", ListSortDirection.Ascending));
                             this.DialogDataView.SortDescriptions.Add(new SortDescription("Title", ListSortDirection.Ascending));
                             this.DialogDataView.MoveCurrentToFirst();
-                            var item = this.DialogDataView.CurrentItem;
+
+                            if (pos > 0)
+                            {
+                                // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                                Dispatcher.InvokeAsync(() =>
+                                {
+                                    this.lvwMain.SelectedIndex = pos;
+
+                                    var firstItem = this.lvwMain.ItemContainerGenerator.ContainerFromIndex(pos) as ListViewItem;
+                                    if (firstItem != null)
+                                    {
+                                        firstItem.Focus();
+                                        Keyboard.Focus(firstItem);
+                                    }
+                                }, System.Windows.Threading.DispatcherPriority.Background);
+                            }
+
                         }
 
                         this.RowCount = this.DialogDataView?.Cast<PasswordPin>().Count() ?? 0;

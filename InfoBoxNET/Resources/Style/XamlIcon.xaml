@@ -936,6 +936,60 @@
     <!--#endregion Main Menü Symbole-->
 
     <!--#region Icons für verschiedene Funktion-->
+    <DrawingImage x:Key="RiskAssessmentIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Bewertungsdokument  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M4,3 H14 L18,7 V19 C18,20.1 17.1,21 16,21 H4 C2.9,21 2,20.1 2,19 V5 C2,3.9 2.9,3 4,3 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.3" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Dokumentecke  -->
+                <GeometryDrawing Brush="#FFE8E8E8" Geometry="M14,3 V7 H18 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Bewertungszeilen  -->
+                <GeometryDrawing Brush="#FF909090" Geometry="M5,9 H11 V10 H5 Z M5,12 H9 V13 H5 Z" />
+
+                <!--  Bewertungsbalken  -->
+                <GeometryDrawing Brush="#FF4CAF50" Geometry="M5,16 H7 V19 H5 Z" />
+
+                <GeometryDrawing Brush="#FFFFB300" Geometry="M8.5,15 H10.5 V19 H8.5 Z" />
+
+                <GeometryDrawing Brush="#FFD32F2F" Geometry="M12,13.5 H14 V19 H12 Z" />
+
+                <!--  Warndreieck  -->
+                <GeometryDrawing Brush="#FFFFB300" Geometry="M17,10 L23,21 H11 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Ausrufezeichen  -->
+                <GeometryDrawing Brush="#FF404040" Geometry="M16.4,13 H17.6 L17.4,17 H16.6 Z" />
+
+                <!--  Punkt des Ausrufezeichens  -->
+                <GeometryDrawing Brush="#FF404040" Geometry="M17,18.1 A0.65,0.65 0 1 1 16.999,18.1 Z" />
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
     <DrawingImage x:Key="FilingCabinetIcon">
         <DrawingImage.Drawing>
             <DrawingGroup>

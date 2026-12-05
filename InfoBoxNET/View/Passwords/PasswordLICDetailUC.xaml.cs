@@ -108,6 +108,18 @@ namespace InfoBoxNET.View
             set => base.SetValue(value, this.ChangeValue);
         }
 
+        public ObservableCollection<string> RisikobewertungSource
+        {
+            get => base.GetValue<ObservableCollection<string>>();
+            set => base.SetValue(value);
+        }
+
+        public string Risikobewertung
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value, this.ChangeValue);
+        }
+
         private void ChangeValue(object arg1, string arg2)
         {
             if (arg2 == nameof(this.Photo))
@@ -137,6 +149,10 @@ namespace InfoBoxNET.View
             else if (arg2 == nameof(this.Company))
             {
                 this.CurrentRow.Company = arg1;
+            }
+            else if (arg2 == nameof(this.Risikobewertung))
+            {
+                this.CurrentRow.Risikobewertung = arg1;
             }
         }
 

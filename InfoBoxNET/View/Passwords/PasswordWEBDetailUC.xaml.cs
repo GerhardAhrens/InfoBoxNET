@@ -98,6 +98,18 @@ namespace InfoBoxNET.View
             set => base.SetValue(value,this.ChangeValue);
         }
 
+        public ObservableCollection<string> RisikobewertungSource
+        {
+            get => base.GetValue<ObservableCollection<string>>();
+            set => base.SetValue(value);
+        }
+
+        public string Risikobewertung
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value, this.ChangeValue);
+        }
+
         private void ChangeValue(object arg1, string arg2)
         {
             if (arg2 == nameof(this.Photo))
@@ -124,6 +136,10 @@ namespace InfoBoxNET.View
             {
                 this.CurrentRow.Username = arg1;
             }
+            else if (arg2 == nameof(this.Risikobewertung))
+            {
+                this.CurrentRow.Risikobewertung = arg1;
+            }
         }
 
         public PasswordPin CurrentRow
@@ -144,6 +160,8 @@ namespace InfoBoxNET.View
             {
                 this.SymbolSource = sl.GetSymbols();
             }
+
+            this.RisikobewertungSource = new ObservableCollection<string> { "Niedrig", "Mittel", "Hoch" };
 
             if (this.CurrentRow != null && this.RowAction == DataRowAction.Change)
             {
@@ -197,14 +215,14 @@ namespace InfoBoxNET.View
                             .OrderBy(o => o)
                             .DistinctBy(d => d).ToObservableCollection();
                     }
-
-                    this.HorizontalImageList.SelectedValue = this.CurrentRow.Symbol;
-                    this.HorizontalImageList.ScrollIntoView(this.HorizontalImageList.SelectedItem);
-                    this.HorizontalImageList.UpdateLayout();
-                    this.SelectedBackgroundColor = ColorConverters.ConvertNameToBrush(this.CurrentRow.Background);
-                    this.TitelField.PART_TextBox.Focus();
-                    this.TitelField.PART_TextBox.CaretIndex = 0;
                 }
+
+                this.HorizontalImageList.SelectedValue = this.CurrentRow.Symbol;
+                this.HorizontalImageList.ScrollIntoView(this.HorizontalImageList.SelectedItem);
+                this.HorizontalImageList.UpdateLayout();
+                this.SelectedBackgroundColor = ColorConverters.ConvertNameToBrush(this.CurrentRow.Background);
+                this.TitelField.PART_TextBox.Focus();
+                this.TitelField.PART_TextBox.CaretIndex = 0;
             }
         }
         #endregion Windows Events
