@@ -12,17 +12,18 @@
 
     public static class ExcelExportService
     {
-        /// <summary>
-        /// Exportiert eine ICollectionView in eine Excel-Datei.
-        /// Exportiert werden ausschließlich Properties mit ExportAttribute.
-        /// </summary>
-        public static void Export<T>(ICollectionView collectionView, string filePath) where T : class
+        public static void Export<T>(IEnumerable<T> collectionView, string filePath) where T : class
         {
             if (collectionView == null)
+            {
                 throw new ArgumentNullException(nameof(collectionView));
+            }
 
             if (string.IsNullOrWhiteSpace(filePath))
+            {
                 throw new ArgumentException("Der Dateipfad darf nicht leer sein.", nameof(filePath));
+            }
+
 
             // Nur Properties mit ExportAttribute berücksichtigen.
             var properties = typeof(T)
@@ -32,7 +33,38 @@
                     && Attribute.IsDefined(p, typeof(ExportAttribute))).ToArray();
 
             if (properties.Length == 0)
+            {
                 throw new InvalidOperationException($"Die Klasse {typeof(T).Name} enthält keine Properties mit ExportAttribute.");
+            }
+        }
+
+        /// <summary>
+        /// Exportiert eine ICollectionView in eine Excel-Datei.
+        /// Exportiert werden ausschließlich Properties mit ExportAttribute.
+        /// </summary>
+        public static void Export<T>(ICollectionView collectionView, string filePath) where T : class
+        {
+            if (collectionView == null)
+            {
+                throw new ArgumentNullException(nameof(collectionView));
+            }
+
+            if (string.IsNullOrWhiteSpace(filePath))
+            {
+                throw new ArgumentException("Der Dateipfad darf nicht leer sein.", nameof(filePath));
+            }
+
+            // Nur Properties mit ExportAttribute berücksichtigen.
+            var properties = typeof(T)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead
+                    && p.GetIndexParameters().Length == 0
+                    && Attribute.IsDefined(p, typeof(ExportAttribute))).ToArray();
+
+            if (properties.Length == 0)
+            {
+                throw new InvalidOperationException($"Die Klasse {typeof(T).Name} enthält keine Properties mit ExportAttribute.");
+            }
 
             // ICollectionView in eine stabile Liste übernehmen.
             var items = collectionView.Cast<T>().ToList();

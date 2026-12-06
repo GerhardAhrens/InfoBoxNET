@@ -682,7 +682,7 @@ namespace InfoBoxNET.View
                     Filter = "Excel-Datei (*.xlsx)|*.xlsx",
                     DefaultExt = ".xlsx",
                     AddExtension = true,
-                    FileName = "PasswordPins.xlsx"
+                    FileName = $"PasswordPins_{DateTime.Now:yyyyMMdd}.xlsx"
                 };
 
                 if (dialog.ShowDialog() == DialogResult.OK)

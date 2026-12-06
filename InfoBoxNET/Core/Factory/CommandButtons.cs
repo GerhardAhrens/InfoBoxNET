@@ -32,19 +32,25 @@
         HistoryEntry = 17,
         [Description("Inventarverwaltung")]
         InventarOverview = 18,
-        [Description("Informationen")]
-        InformationPopup = 20,
-        [Description("Einstellungen")]
-        SettingsPopup = 21,
-        [Description("Anmeldung")]
-        Login = 22,
+        [Description("Inventar exportieren")]
+        ExportInventar = 19,
+        [Description("Inventar drucken")]
+        PrintInventarDocument = 20,
+        [Description("Import / Export Inventar")]
+        ImportExportInventar = 21,
         [Description("Katalog Passwortgruppe")]
-        CatPasswordGroup = 30,
+        CatPasswordGroup = 50,
         [Description("Katalog Inventartypen")]
-        CatInventoryTypes = 31,
+        CatInventoryTypes = 51,
         [Description("Katalog Schlagworte")]
-        CatKeywords = 32,
+        CatKeywords = 52,
         [Description("Katalog Verkäufer")]
-        CatVerkaefer = 33,
+        CatVerkaefer = 53,
+        [Description("Informationen")]
+        InformationPopup = 100,
+        [Description("Einstellungen")]
+        SettingsPopup = 101,
+        [Description("Anmeldung")]
+        Login = 102,
     }
 }

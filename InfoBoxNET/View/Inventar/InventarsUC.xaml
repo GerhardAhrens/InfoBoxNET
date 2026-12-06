@@ -47,13 +47,36 @@
                 Command="{Binding Path=AddEntryCommand}"
                 CommandParameter="{x:Static core:CommandButtons.AddEntry}"
                 Image="{StaticResource ResourceKey=IconAddEntry}"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}"
                 ToolTipText="Eintrag hinzufügen" />
 
             <UI:MenuButton
                 Command="{Binding Path=DeleteEntryCommand}"
                 CommandParameter="{x:Static core:CommandButtons.DeleteEntry}"
                 Image="{StaticResource ResourceKey=IconDeleteEntry}"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}"
                 ToolTipText="Eintrag löschen" />
+
+            <UI:MenuButton
+                Command="{Binding Path=ExportInventarCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ExportInventar}"
+                Image="{StaticResource ResourceKey=IconExcel}"
+                ToolTip="Export für Passwörter/Lizenzen durchführen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
+
+            <UI:MenuButton
+                Command="{Binding Path=PrintInventarCommand}"
+                CommandParameter="{x:Static core:CommandButtons.PrintInventarDocument}"
+                Image="{StaticResource ResourceKey=IconPrintDocument}"
+                ToolTip="Liste Drucken"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
+
+            <UI:MenuButton
+                Command="{Binding Path=ImpExportInventarCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ImportExportInventar}"
+                Image="{StaticResource ResourceKey=ImportExportIcon}"
+                ToolTip="Import / Export für Inventar durchführen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
         </UI:MenuBar>
 
         <!--#endregion Hauptmenübar-->

@@ -20,6 +20,8 @@ namespace InfoBoxNET.Model
     using System.Data.SQLite;
     using System.Diagnostics;
 
+    using InfoBoxNET.Data;
+
     [DebuggerDisplay("{this.FullName}")]
     [DataTable("TAB_Inventar")]
     public sealed partial class Inventars
@@ -44,9 +46,13 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.Guid)]
         public Guid Id { get; set; }
 
+        [PrintAttribute]
+        [ExportAttribute]
         [TableColumn(SQLiteDataType.Text, 50)]
         public string Title { get; set; }
 
+        [PrintAttribute]
+        [ExportAttribute]
         [TableColumn(SQLiteDataType.Text, 250)]
         public string Description { get; set; }
 

@@ -26,6 +26,7 @@ namespace InfoBoxNET.View
     using System.Windows.Media;
 
     using InfoBoxNET.Core;
+    using InfoBoxNET.Data;
     using InfoBoxNET.Model;
 
     /// <summary>
@@ -42,6 +43,9 @@ namespace InfoBoxNET.View
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
             this.AddEntryCommand = new CommandBase(commandParam => this.OnAddEntry(commandParam), () => true);
             this.DeleteEntryCommand = new CommandBase(commandParam => this.OnDeleteEntry(commandParam), () => true);
+            this.ExportInventarCommand = new CommandBase(commandParam => this.OnExportInventar(commandParam), () => true);
+            this.PrintInventarCommand = new CommandBase(commandParam => this.OnPrintInventar(commandParam), () => true);
+            this.ImpExportInventarCommand = new CommandBase(commandParam => this.OnImpExportInventar(commandParam), () => true);
             this.DoubleClickEntryCommand = new CommandBase(commandParam => this.OnDoubleClickEntry(commandParam), () => true);
             this.SelectEntryCommand = new CommandBase(commandParam => this.OnSelectEntry(commandParam), () => true);
             this.SelectionTabChangedCommand = new CommandBase(commandParam => this.OnSelectionTabChanged(commandParam), () => true);
@@ -56,6 +60,9 @@ namespace InfoBoxNET.View
         public CommandBase GoBackCommand { get; private set; }
         public CommandBase AddEntryCommand { get; private set; }
         public CommandBase DeleteEntryCommand { get; private set; }
+        public CommandBase ExportInventarCommand { get; private set; }
+        public CommandBase PrintInventarCommand { get; private set; }
+        public CommandBase ImpExportInventarCommand { get; private set; }
         public CommandBase DoubleClickEntryCommand { get; private set; }
         public CommandBase SelectEntryCommand { get; private set; }
         public CommandBase SelectionTabChangedCommand { get; private set; }
@@ -146,6 +153,51 @@ namespace InfoBoxNET.View
             }
         }
 
+        private void OnImpExportInventar(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.ExportInventar)
+            {
+
+            }
+        }
+
+        private void OnPrintInventar(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.PrintInventarDocument)
+            {
+
+            }
+        }
+
+        private async void OnExportInventar(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.ExportInventar)
+            {
+                var dialog = new SaveFileDialog
+                {
+                    Title = "Inventar exportieren",
+                    Filter = "Excel-Datei (*.xlsx)|*.xlsx",
+                    DefaultExt = ".xlsx",
+                    AddExtension = true,
+                    FileName = $"Inventar_{DateTime.Now:yyyyMMdd}.xlsx"
+                };
+
+                if (dialog.ShowDialog() == DialogResult.OK)
+                {
+                    this.IsLoadingOverlay = true;
+
+                    // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        ExcelExportService.Export<Inventars>(this.DialogDataView, dialog.FileName);
+
+                    }, System.Windows.Threading.DispatcherPriority.Background);
+
+                    this.IsLoadingOverlay = false;
+                }
+            }
+        }
+
         private void OnSelectEntry(object commandParam)
         {
             if (commandParam is DataRowView inventar)
@@ -158,6 +210,8 @@ namespace InfoBoxNET.View
         {
             if (commandParam != null && commandParam is DataRowView inventar)
             {
+                this.IsLoadingDetail = Visibility.Collapsed;
+
                 AdvancedTabItem inventarTab = new AdvancedTabItem()
                 {
                     Header = $"Eintrag [{inventar["Title"]}]",
@@ -198,7 +252,7 @@ namespace InfoBoxNET.View
         {
             if (commandParam is AdvancedTabItem tabItem)
             {
-
+                this.IsLoadingDetail = Visibility.Visible;
             }
         }
 
@@ -243,6 +297,8 @@ namespace InfoBoxNET.View
                 {
                     await App.EventAgg.PublishAsync(new StatusEvent($"Bereit; {t.TotalMilliseconds:N1} ms"));
                 }
+
+                this.IsLoadingDetail = Visibility.Visible;
             }
             catch (Exception ex)
             {
