@@ -108,22 +108,11 @@
                 }
 
                 // Fußbereich
-                double footerTop =
-                    paper.Height - margins.Bottom
-                    - settings.FooterHeight;
+                double footerTop = paper.Height - margins.Bottom - settings.FooterHeight;
 
-                FrameworkElement footer = settings.FooterFactory?.Invoke(
-                    pageIndex + 1, pageCount)
-                    ?? CreateDefaultFooter(
-                        pageIndex + 1, pageCount, contentWidth);
+                FrameworkElement footer = settings.FooterFactory?.Invoke(pageIndex + 1, pageCount) ?? CreateDefaultFooter(pageIndex + 1, pageCount, contentWidth);
 
-                AddElement(
-                    page,
-                    footer,
-                    margins.Left,
-                    footerTop,
-                    contentWidth,
-                    settings.FooterHeight);
+                AddElement(page, footer, margins.Left, footerTop, contentWidth, settings.FooterHeight);
 
                 var pageContent = new PageContent
                 {
@@ -190,9 +179,7 @@
                 // proportional verteilen.
                 double factor = availableWidth / fixedWidth;
 
-                return columns
-                    .Select(c => c.Width * factor)
-                    .ToArray();
+                return columns.Select(c => c.Width * factor).ToArray();
             }
 
             double automaticWidth = (availableWidth - fixedWidth) / automatic.Count;
@@ -210,7 +197,9 @@
             double x = startX;
 
             for (int i = 0; i < columnIndex; i++)
+            {
                 x += widths[i];
+            }
 
             return x;
         }
@@ -219,21 +208,9 @@
         {
             for (int i = 0; i < columns.Count; i++)
             {
-                var cell = CreateCell(
-                    columns[i].Header,
-                    widths[i],
-                    settings.ColumnHeaderHeight,
-                    settings,
-                    columns[i].PropertyType,
-                    isHeader: true);
+                var cell = CreateCell(columns[i].Header, widths[i], settings.ColumnHeaderHeight, settings, columns[i].PropertyType, isHeader: true);
 
-                AddElement(
-                    page,
-                    cell,
-                    GetColumnX(x, widths, i),
-                    y,
-                    widths[i],
-                    settings.ColumnHeaderHeight);
+                AddElement(page, cell, GetColumnX(x, widths, i), y, widths[i], settings.ColumnHeaderHeight);
             }
         }
 

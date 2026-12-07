@@ -45,5 +45,7 @@ namespace InfoBoxNET.Core
         public Guid EntityId { get; set; }
 
         public ICollectionView DataSource { get; set; }
+
+        public object Tag { get; set; }
     }
 }

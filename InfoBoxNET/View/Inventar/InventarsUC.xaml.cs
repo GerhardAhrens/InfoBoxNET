@@ -161,11 +161,19 @@ namespace InfoBoxNET.View
             }
         }
 
-        private void OnPrintInventar(object commandParam)
+        private async void OnPrintInventar(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.PrintInventarDocument)
             {
-
+                ChangeViewEventArgs args = new();
+                args.MenuButton = CommandButtons.PrintDocument;
+                args.FromPage = this.CurrentCtorArgs.MenuButton;
+                args.DataSource = this.DialogDataView;
+                args.Tag = nameof(Inventars);
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
             }
         }
 

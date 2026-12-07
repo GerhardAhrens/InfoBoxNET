@@ -665,6 +665,7 @@ namespace InfoBoxNET.View
                 args.MenuButton = CommandButtons.PrintDocument;
                 args.FromPage = this.CurrentCtorArgs.MenuButton;
                 args.DataSource = this.DialogDataView;
+                args.Tag = nameof(PasswordPin);
                 if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
                 {
                     await App.EventAgg.PublishAsync(args);

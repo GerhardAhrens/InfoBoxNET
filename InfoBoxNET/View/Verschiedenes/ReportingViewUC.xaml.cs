@@ -85,28 +85,60 @@ namespace InfoBoxNET.View
         {
             try
             {
-                this.ReportSetting = new ReportSettings
+                if (this.CurrentCtorArgs.Tag is nameof(PasswordPin))
                 {
-                    Orientation = ReportOrientation.Landscape,
-                    PrintJobName = "Password-PIN-Übersicht",
-                    HeaderFactory = (page, total) => 
-                    new StackPanel 
-                        { Children = 
-                            {
+                    this.ReportSetting = new ReportSettings
+                    {
+                        Orientation = ReportOrientation.Landscape,
+                        PrintJobName = "Password-PIN-Übersicht",
+                        HeaderFactory = (page, total) =>
+                        new StackPanel
+                        {
+                            Children =
+                                {
                                 new TextBlock {Text = "Password-PIN-Übersicht", FontSize = 18, FontWeight = FontWeights.Bold},
                                 new TextBlock {Text = $"Erstellt am: {DateTime.Now:dd.MM.yyyy}"}
-                            }
+                                }
                         },
 
-                    FooterFactory = (page, total) =>
-                        new TextBlock
-                        {
-                            Text = $"Seite {page} von {total}",
-                            HorizontalAlignment = HorizontalAlignment.Right
-                        }
-                };
+                        FooterFactory = (page, total) =>
+                            new TextBlock
+                            {
+                                Text = $"Seite {page} von {total}",
+                                HorizontalAlignment = HorizontalAlignment.Right
+                            }
+                    };
 
-                this.Document = GenericReportBuilder.Build<PasswordPin>(this.CurrentCtorArgs.DataSource, this.ReportSetting);
+                    this.Document = GenericReportBuilder.Build<PasswordPin>(this.CurrentCtorArgs.DataSource, this.ReportSetting);
+                }
+                else if (this.CurrentCtorArgs.Tag is nameof(Inventars))
+                {
+                    this.ReportSetting = new ReportSettings
+                    {
+                        Orientation = ReportOrientation.Landscape,
+                        PrintJobName = "Inventar-Übersicht",
+                        HeaderFactory = (page, total) =>
+                        new StackPanel
+                        {
+                            Children =
+                                {
+                                new TextBlock {Text = "Inventar-Übersicht", FontSize = 18, FontWeight = FontWeights.Bold},
+                                new TextBlock {Text = $"Erstellt am: {DateTime.Now:dd.MM.yyyy}"}
+                                }
+                        },
+
+                        FooterFactory = (page, total) =>
+                            new TextBlock
+                            {
+                                Text = $"Seite {page} von {total}",
+                                HorizontalAlignment = HorizontalAlignment.Right
+                            }
+                    };
+
+                    IEnumerable<Inventars> printDoc = this.CurrentCtorArgs.DataSource.ToModels<Inventars>();
+
+                    this.Document = GenericReportBuilder.Build<Inventars>(this.CurrentCtorArgs.DataSource, this.ReportSetting);
+                }
 
             }
             catch (Exception ex)
