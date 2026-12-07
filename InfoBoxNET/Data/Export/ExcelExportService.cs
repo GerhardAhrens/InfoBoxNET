@@ -8,39 +8,11 @@
 
     using ClosedXML.Excel;
 
-    using InfoBoxNET.View;
-
     public static class ExcelExportService
     {
-        public static void Export<T>(IEnumerable<T> collectionView, string filePath) where T : class
-        {
-            if (collectionView == null)
-            {
-                throw new ArgumentNullException(nameof(collectionView));
-            }
-
-            if (string.IsNullOrWhiteSpace(filePath))
-            {
-                throw new ArgumentException("Der Dateipfad darf nicht leer sein.", nameof(filePath));
-            }
-
-
-            // Nur Properties mit ExportAttribute berücksichtigen.
-            var properties = typeof(T)
-                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.CanRead
-                    && p.GetIndexParameters().Length == 0
-                    && Attribute.IsDefined(p, typeof(ExportAttribute))).ToArray();
-
-            if (properties.Length == 0)
-            {
-                throw new InvalidOperationException($"Die Klasse {typeof(T).Name} enthält keine Properties mit ExportAttribute.");
-            }
-        }
 
         /// <summary>
         /// Exportiert eine ICollectionView in eine Excel-Datei.
-        /// Exportiert werden ausschließlich Properties mit ExportAttribute.
         /// </summary>
         public static void Export<T>(ICollectionView collectionView, string filePath) where T : class
         {
@@ -49,6 +21,19 @@
                 throw new ArgumentNullException(nameof(collectionView));
             }
 
+            Export<T>(collectionView.Cast<T>(), filePath);
+        }
+
+        /// <summary>
+        /// Exportiert eine IEnumerable<T> in eine Excel-Datei.
+        /// </summary>
+        public static void Export<T>(IEnumerable<T> items, string filePath) where T : class
+        {
+            if (items == null)
+            {
+                throw new ArgumentNullException(nameof(items));
+            }
+
             if (string.IsNullOrWhiteSpace(filePath))
             {
                 throw new ArgumentException("Der Dateipfad darf nicht leer sein.", nameof(filePath));
@@ -66,10 +51,8 @@
                 throw new InvalidOperationException($"Die Klasse {typeof(T).Name} enthält keine Properties mit ExportAttribute.");
             }
 
-            // ICollectionView in eine stabile Liste übernehmen.
-            var items = collectionView.Cast<T>().ToList();
-
-            App.DoEvents();
+            // Daten einmalig einlesen.
+            var data = items.ToList();
 
             using (var workbook = new XLWorkbook())
             {
@@ -79,19 +62,17 @@
                 for (int column = 0; column < properties.Length; column++)
                 {
                     var cell = worksheet.Cell(1, column + 1);
+
                     cell.Value = properties[column].Name;
                     cell.Style.Font.Bold = true;
-                    cell.Style.Font.FontColor = XLColor.Black;
                     cell.Style.Fill.BackgroundColor = XLColor.LightBlue;
                     cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
                 }
 
                 // Datenzeilen schreiben.
-                for (int row = 0; row < items.Count; row++)
+                for (int row = 0; row < data.Count; row++)
                 {
-                    App.DoEvents();
-
-                    var item = items[row];
+                    var item = data[row];
 
                     for (int column = 0; column < properties.Length; column++)
                     {
@@ -109,21 +90,16 @@
                 // Kopfzeile beim Drucken wiederholen.
                 worksheet.PageSetup.SetRowsToRepeatAtTop(1, 1);
 
-                // Filter und Tabellenformat nur bei vorhandenen Daten.
-                if (items.Count > 0)
+                // Tabelle mit Filter und Formatierung erstellen.
+                if (data.Count > 0)
                 {
-                    var lastRow = items.Count + 1;
-                    var lastColumn = properties.Length;
-
-                    var table = worksheet.Range(1, 1, lastRow, lastColumn).CreateTable();
-
+                    var table = worksheet.Range(1, 1, data.Count + 1, properties.Length).CreateTable();
                     table.Theme = XLTableTheme.TableStyleMedium2;
                 }
 
-                // Breiten an Inhalte anpassen.
+                // Spaltenbreiten anpassen.
                 worksheet.Columns(1, properties.Length).AdjustToContents();
 
-                // Überbreite Spalten begrenzen.
                 foreach (var column in worksheet.Columns(1, properties.Length))
                 {
                     if (column.Width > 50)
@@ -135,6 +111,7 @@
                 workbook.SaveAs(filePath);
             }
         }
+
 
         private static void WriteCell(IXLCell cell, object value, Type propertyType)
         {

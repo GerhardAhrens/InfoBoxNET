@@ -189,7 +189,10 @@ namespace InfoBoxNET.View
                     // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
                     await Dispatcher.InvokeAsync(() =>
                     {
-                        ExcelExportService.Export<Inventars>(this.DialogDataView, dialog.FileName);
+
+                        IEnumerable<Inventars> exportInventars = this.DialogDataView.ToModels<Inventars>().ToList();
+
+                        ExcelExportService.Export<Inventars>(exportInventars, dialog.FileName);
 
                     }, System.Windows.Threading.DispatcherPriority.Background);
 

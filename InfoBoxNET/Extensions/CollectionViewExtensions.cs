@@ -109,5 +109,80 @@ namespace InfoBoxNET.Core
 
             return dataTable;
         }
+
+        public static IEnumerable<T> ToModels<T>(this ICollectionView view) where T : new()
+        {
+            if (view == null)
+                throw new ArgumentNullException(nameof(view));
+
+            var properties = typeof(T)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanWrite)
+                .ToDictionary(p => p.Name);
+
+            foreach (var item in view)
+            {
+                if (item is not DataRowView rowView)
+                    continue;
+
+                var model = new T();
+
+                foreach (DataColumn column in rowView.DataView.Table.Columns)
+                {
+                    if (!properties.TryGetValue(column.ColumnName, out var property))
+                        continue;
+
+                    var value = rowView[column.ColumnName];
+
+                    if (value == DBNull.Value)
+                    {
+                        if (Nullable.GetUnderlyingType(property.PropertyType) != null ||
+                            !property.PropertyType.IsValueType)
+                        {
+                            property.SetValue(model, null);
+                        }
+
+                        continue;
+                    }
+
+                    var convertedValue = ConvertValue(value, property.PropertyType);
+                    property.SetValue(model, convertedValue);
+                }
+
+                yield return model;
+            }
+        }
+
+
+        private static object ConvertValue(object value, Type targetType)
+        {
+            if (value == DBNull.Value || value == null)
+                return null;
+
+            // Nullable-Typ auflösen
+            var underlyingType = Nullable.GetUnderlyingType(targetType)
+                                 ?? targetType;
+
+            // Bereits passender Typ
+            if (underlyingType.IsInstanceOfType(value))
+                return value;
+
+            // Enum-Konvertierung
+            if (underlyingType.IsEnum)
+            {
+                if (value is string enumString)
+                    return Enum.Parse(underlyingType, enumString, true);
+
+                return Enum.ToObject(underlyingType, value);
+            }
+
+            // Guid-Konvertierung
+            if (underlyingType == typeof(Guid))
+                return Guid.Parse(value.ToString());
+
+            // Standardkonvertierung
+            return Convert.ChangeType(value, underlyingType);
+        }
+
     }
 }
