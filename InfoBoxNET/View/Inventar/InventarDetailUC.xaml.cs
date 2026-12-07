@@ -11,7 +11,7 @@
     /// </summary>
     public partial class InventarDetailUC : UserControlBase
     {
-        public InventarDetailUC(DataRowView rowView, DataRowAction rowAction = DataRowAction.Change)
+        public InventarDetailUC(Inventars rowView, DataRowAction rowAction = DataRowAction.Change)
         {
             this.InitializeComponent();
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
@@ -24,9 +24,9 @@
         }
 
         #region Properties
-        public DataRowView CurrentRow
+        public Inventars CurrentRow
         {
-            get => base.GetValue<DataRowView>();
+            get => base.GetValue<Inventars>();
             set => base.SetValue(value);
         }
 

@@ -153,6 +153,43 @@ namespace InfoBoxNET.Core
             }
         }
 
+        public static T ToModel<T>(this DataRowView rowView) where T : new()
+        {
+            if (rowView == null)
+                throw new ArgumentNullException(nameof(rowView));
+
+            var properties = typeof(T)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanWrite)
+                .ToDictionary(p => p.Name);
+
+            var model = new T();
+
+            foreach (DataColumn column in rowView.DataView.Table.Columns)
+            {
+                if (!properties.TryGetValue(column.ColumnName, out var property))
+                    continue;
+
+                var value = rowView[column.ColumnName];
+
+                if (value == DBNull.Value)
+                {
+                    if (Nullable.GetUnderlyingType(property.PropertyType) != null ||
+                        !property.PropertyType.IsValueType)
+                    {
+                        property.SetValue(model, null);
+                    }
+
+                    continue;
+                }
+
+                var convertedValue = ConvertValue(value, property.PropertyType);
+
+                property.SetValue(model, convertedValue);
+            }
+
+            return model;
+        }
 
         private static object ConvertValue(object value, Type targetType)
         {

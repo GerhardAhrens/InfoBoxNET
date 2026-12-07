@@ -80,9 +80,9 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
-        public object CurrentSelectedItem
+        public DataRowView CurrentSelectedItem
         {
-            get => base.GetValue<object>();
+            get => base.GetValue<DataRowView>();
             set => base.SetValue(value);
         }
 
@@ -137,11 +137,32 @@ namespace InfoBoxNET.View
             }
         }
 
-        private void OnAddEntry(object commandParam)
+        private async void OnAddEntry(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.AddEntry)
             {
+                this.IsLoadingDetail = Visibility.Collapsed;
 
+                AdvancedTabItem inventarTab = new AdvancedTabItem()
+                {
+                    Header = $"Eintrag [Neu]",
+                    HeaderImage = CreateDrawingImageFromString(),
+                };
+
+                inventarTab.Name = CommandButtons.InventarOverview.ToString();
+                bool isTabFound = InventarsTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == inventarTab.Header.ToString());
+                if (isTabFound == false)
+                {
+                    inventarTab.Content = new InventarDetailUC(null, DataRowAction.Add);
+                    this.InventarsTabControl.Items.Add(inventarTab);
+
+                    if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                    {
+                        await App.EventAgg.PublishAsync(new StatusEvent($"Bereit"));
+                    }
+                }
+
+                this.InventarsTabControl.SelectedItem = inventarTab;
             }
         }
 
@@ -233,7 +254,8 @@ namespace InfoBoxNET.View
                 bool isTabFound = InventarsTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == inventarTab.Header.ToString());
                 if (isTabFound == false)
                 {
-                    inventarTab.Content = new InventarDetailUC((DataRowView)this.CurrentSelectedItem, DataRowAction.Change);
+                    Inventars inv = this.CurrentSelectedItem.ToModel<Inventars>();
+                    inventarTab.Content = new InventarDetailUC(inv, DataRowAction.Change);
                     this.InventarsTabControl.Items.Add(inventarTab);
 
                     if (App.EventAgg.IsSubscription<StatusEvent>() == true)
@@ -254,7 +276,8 @@ namespace InfoBoxNET.View
                 AdvancedTabItem selectedTab = tab.SelectedItem as AdvancedTabItem;
                 if (selectedTab != null && selectedTab.Tag is Inventars rowView)
                 {
-                    selectedTab.Content = new InventarDetailUC((DataRowView)this.CurrentSelectedItem, DataRowAction.Change);
+                    Inventars inv = this.CurrentSelectedItem.ToModel<Inventars>();
+                    selectedTab.Content = new InventarDetailUC(inv, DataRowAction.Change);
                 }
             }
         }
@@ -263,13 +286,15 @@ namespace InfoBoxNET.View
         {
             if (commandParam is AdvancedTabItem tabItem)
             {
+                this.InventarsTabControl.Items.Remove(tabItem);
+                this.LoadDataHandler(true, this.RowPosition);
                 this.IsLoadingDetail = Visibility.Visible;
             }
         }
 
         #endregion Command Events
 
-        private async void LoadDataHandler(bool reloadWithFilter = false)
+        private async void LoadDataHandler(bool reloadWithFilter = false, int pos = -1)
         {
             try
             {
@@ -292,17 +317,36 @@ namespace InfoBoxNET.View
                     }
                 });
 
-                await Dispatcher.InvokeAsync(() =>
+                if (pos > 0)
                 {
-                    this.lvwMain.SelectedIndex = 0;
-
-                    var firstItem = lvwMain.ItemContainerGenerator.ContainerFromIndex(0) as ListViewItem;
-                    if (firstItem != null)
+                    // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                    await Dispatcher.InvokeAsync(() =>
                     {
-                        firstItem.Focus();
-                        Keyboard.Focus(firstItem);
-                    }
-                }, System.Windows.Threading.DispatcherPriority.Background);
+                        this.lvwMain.SelectedIndex = pos;
+
+                        var firstItem = this.lvwMain.ItemContainerGenerator.ContainerFromIndex(pos) as ListViewItem;
+                        if (firstItem != null)
+                        {
+                            firstItem.Focus();
+                            Keyboard.Focus(firstItem);
+                        }
+                    }, System.Windows.Threading.DispatcherPriority.Background);
+                }
+                else
+                {
+                    // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        this.lvwMain.SelectedIndex = 0;
+
+                        var firstItem = this.lvwMain.ItemContainerGenerator.ContainerFromIndex(0) as ListViewItem;
+                        if (firstItem != null)
+                        {
+                            firstItem.Focus();
+                            Keyboard.Focus(firstItem);
+                        }
+                    }, System.Windows.Threading.DispatcherPriority.Background);
+                }
 
                 if (App.EventAgg.IsSubscription<StatusEvent>() == true)
                 {
