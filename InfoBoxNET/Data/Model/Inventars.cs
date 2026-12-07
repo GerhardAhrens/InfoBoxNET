@@ -63,6 +63,8 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.Integer)]
         public int InventarTyp { get; set; }
 
+        [PrintAttribute]
+        [ExportAttribute]
         [TableColumn(SQLiteDataType.Text, 50)]
         public string Ablageort { get; set; }
 
@@ -76,6 +78,8 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.Boolean)]
         public bool IsAktiv { get; set; }
 
+        [PrintAttribute]
+        [ExportAttribute]
         [TableColumn(SQLiteDataType.DateTime)]
         public DateTime? GekauftAm
         {
@@ -96,6 +100,8 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.Integer)]
         public int InventarAlter { get; private set; }
 
+        [PrintAttribute]
+        [ExportAttribute]
         [TableColumn(SQLiteDataType.Decimal, 8, 2)]
         public decimal KaufBetrag { get; set; }
 

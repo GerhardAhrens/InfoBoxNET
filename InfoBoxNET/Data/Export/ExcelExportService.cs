@@ -8,6 +8,8 @@
 
     using ClosedXML.Excel;
 
+    using DocumentFormat.OpenXml.Spreadsheet;
+
     public static class ExcelExportService
     {
 
@@ -54,15 +56,16 @@
             // Daten einmalig einlesen.
             var data = items.ToList();
 
-            using (var workbook = new XLWorkbook())
+            App.DoEvents();
+
+            using (IXLWorkbook workbook = new XLWorkbook())
             {
-                var worksheet = workbook.Worksheets.Add("Export");
+                IXLWorksheet worksheet = workbook.Worksheets.Add("Export");
 
                 // Kopfzeile erstellen.
                 for (int column = 0; column < properties.Length; column++)
                 {
-                    var cell = worksheet.Cell(1, column + 1);
-
+                    IXLCell cell = worksheet.Cell(1, column + 1);
                     cell.Value = properties[column].Name;
                     cell.Style.Font.Bold = true;
                     cell.Style.Fill.BackgroundColor = XLColor.LightBlue;
@@ -72,13 +75,14 @@
                 // Datenzeilen schreiben.
                 for (int row = 0; row < data.Count; row++)
                 {
+                    App.DoEvents();
                     var item = data[row];
 
                     for (int column = 0; column < properties.Length; column++)
                     {
-                        var property = properties[column];
-                        var cell = worksheet.Cell(row + 2, column + 1);
-                        var value = property.GetValue(item);
+                        PropertyInfo property = properties[column];
+                        IXLCell cell = worksheet.Cell(row + 2, column + 1);
+                        object value = property.GetValue(item);
 
                         WriteCell(cell, value, property.PropertyType);
                     }
@@ -93,7 +97,11 @@
                 // Tabelle mit Filter und Formatierung erstellen.
                 if (data.Count > 0)
                 {
-                    var table = worksheet.Range(1, 1, data.Count + 1, properties.Length).CreateTable();
+                    var lastRow = data.Count + 1;
+                    var lastColumn = properties.Length;
+
+                    var table = worksheet.Range(1, 1, lastRow, lastColumn).CreateTable();
+
                     table.Theme = XLTableTheme.TableStyleMedium2;
                 }
 

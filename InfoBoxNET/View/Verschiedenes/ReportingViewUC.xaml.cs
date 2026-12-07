@@ -137,7 +137,7 @@ namespace InfoBoxNET.View
 
                     IEnumerable<Inventars> printDoc = this.CurrentCtorArgs.DataSource.ToModels<Inventars>();
 
-                    this.Document = GenericReportBuilder.Build<Inventars>(this.CurrentCtorArgs.DataSource, this.ReportSetting);
+                    this.Document = GenericReportBuilder.Build<Inventars>(printDoc, this.ReportSetting);
                 }
 
             }

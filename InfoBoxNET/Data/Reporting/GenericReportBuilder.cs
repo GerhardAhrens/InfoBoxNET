@@ -12,6 +12,119 @@
 
     public static class GenericReportBuilder
     {
+        public static FixedDocument Build<T>(IEnumerable<T> view, ReportSettings settings = null)
+        {
+            ArgumentNullException.ThrowIfNull(view);
+
+            settings ??= new ReportSettings();
+
+            ValidateSettings(settings);
+
+            var columns = ReportColumnFactory.GetColumns<T>();
+
+            if (columns.Count == 0)
+            {
+                throw new InvalidOperationException($"Der Typ {typeof(T).Name} enthält keine druckbaren Properties mit PrintAttribute.");
+            }
+
+            // Momentaufnahme der aktuellen View.
+            var items = view.Cast<T>().ToList();
+
+            var paper = settings.EffectivePaperSize;
+            var margins = settings.Margins;
+
+            double contentWidth = paper.Width - margins.Left - margins.Right;
+
+            double contentHeight = paper.Height - margins.Top - margins.Bottom;
+
+            if (contentWidth <= 0 || contentHeight <= 0)
+            {
+                throw new InvalidOperationException("Papierformat und Seitenränder ergeben keine nutzbare Druckfläche.");
+            }
+
+            double availableRowsHeight = contentHeight - settings.HeaderHeight - settings.FooterHeight - settings.ColumnHeaderHeight;
+
+            if (availableRowsHeight < settings.RowHeight)
+            {
+                throw new InvalidOperationException("Der verfügbare Seitenbereich ist zu klein für mindestens eine Tabellenzeile.");
+            }
+
+            int rowsPerPage = Math.Max(1, (int)Math.Floor(availableRowsHeight / settings.RowHeight));
+
+            // Auch für eine leere Datenmenge eine Seite erzeugen.
+            int pageCount = Math.Max(1, (int)Math.Ceiling(items.Count / (double)rowsPerPage));
+
+            double[] widths = CalculateColumnWidths(columns, contentWidth);
+
+            var document = new FixedDocument();
+
+            document.DocumentPaginator.PageSize = paper;
+
+            for (int pageIndex = 0; pageIndex < pageCount; pageIndex++)
+            {
+                var page = new FixedPage
+                {
+                    Width = paper.Width,
+                    Height = paper.Height
+                };
+
+                // Kopfbereich
+                FrameworkElement header = settings.HeaderFactory?.Invoke(
+                    pageIndex + 1, pageCount)
+                    ?? CreateDefaultHeader(settings, contentWidth);
+
+                AddElement(page, header, margins.Left, margins.Top, contentWidth, settings.HeaderHeight);
+
+                // Tabellenkopf
+                double tableTop = margins.Top + settings.HeaderHeight;
+
+                AddTableHeader(page, columns, widths, margins.Left, tableTop, settings);
+
+                // Datenzeilen
+                int startIndex = pageIndex * rowsPerPage;
+
+                int endIndex = Math.Min(startIndex + rowsPerPage, items.Count);
+
+                double y = tableTop + settings.ColumnHeaderHeight;
+
+                for (int rowIndex = startIndex; rowIndex < endIndex; rowIndex++)
+                {
+                    var item = items[rowIndex]!;
+
+                    for (int colIndex = 0; colIndex < columns.Count; colIndex++)
+                    {
+                        var column = columns[colIndex];
+
+                        object value = column.GetValue(item);
+
+                        string text = ReportValueFormatter.Format(value, column, settings);
+
+                        var cell = CreateCell(text, widths[colIndex], settings.RowHeight, settings, column.PropertyType, isHeader: false);
+
+                        AddElement(page, cell, GetColumnX(margins.Left, widths, colIndex), y, widths[colIndex], settings.RowHeight);
+                    }
+
+                    y += settings.RowHeight;
+                }
+
+                // Fußbereich
+                double footerTop = paper.Height - margins.Bottom - settings.FooterHeight;
+
+                FrameworkElement footer = settings.FooterFactory?.Invoke(pageIndex + 1, pageCount) ?? CreateDefaultFooter(pageIndex + 1, pageCount, contentWidth);
+
+                AddElement(page, footer, margins.Left, footerTop, contentWidth, settings.FooterHeight);
+
+                var pageContent = new PageContent
+                {
+                    Child = page
+                };
+
+                document.Pages.Add(pageContent);
+            }
+
+            return document;
+        }
+
         public static FixedDocument Build<T>(ICollectionView view, ReportSettings settings = null)
         {
             ArgumentNullException.ThrowIfNull(view);
