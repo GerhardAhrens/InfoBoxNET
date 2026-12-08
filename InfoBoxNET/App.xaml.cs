@@ -233,6 +233,10 @@
 
             using (DatabaseService ds = new DatabaseService(App.DatabasePath))
             {
+                /*
+                string aa = ds.GenerateViewSql<InventarsView>();
+                */
+
                 ds.Create(CreateTableInDB);
             }
         }
@@ -293,6 +297,13 @@
             using (SQLGenerator<VerkaeuferTyp> sqlText = new SQLGenerator<VerkaeuferTyp>(null))
             {
                 createSQL = sqlText.CreateTable();
+            }
+
+            sqliteConnection.RecordSet<int>(createSQL).Execute();
+
+            using (SQLGenerator<InventarsView> sqlText = new SQLGenerator<InventarsView>(null))
+            {
+                createSQL = sqlText.CreateView();
             }
 
             sqliteConnection.RecordSet<int>(createSQL).Execute();

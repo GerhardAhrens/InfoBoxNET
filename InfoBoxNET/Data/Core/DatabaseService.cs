@@ -118,6 +118,52 @@ namespace System.Data.SQLite
             }
         }
 
+        public string GenerateViewSql<T>()
+        {
+            var type = typeof(T);
+
+            var view = type.GetCustomAttribute<ViewTableAttribute>();
+
+            var joins = type.GetCustomAttributes<JoinAttribute>();
+
+            var columns = type.GetProperties()
+                .Select(p => new
+                {
+                    Property = p,
+                    Attribute = p.GetCustomAttribute<ViewColumnAttribute>()
+                })
+                .Where(x => x.Attribute != null);
+
+            var sql = new StringBuilder();
+
+            sql.AppendLine("SELECT");
+
+            sql.AppendLine(string.Join(",\n",
+                columns.Select(c =>
+                    $"    {c.Attribute.Source}" +
+                    (c.Attribute.Alias != null
+                        ? $" AS {c.Attribute.Alias}"
+                        : ""))));
+
+            sql.AppendLine($"FROM {view.Name} {view.Alias}");
+
+            foreach (var join in joins)
+            {
+                var joinType = join.Type switch
+                {
+                    JoinType.Inner => "INNER JOIN",
+                    JoinType.Left => "LEFT JOIN",
+                    JoinType.Right => "RIGHT JOIN",
+                    JoinType.Full => "FULL JOIN",
+                    _ => "LEFT JOIN"
+                };
+
+                sql.AppendLine($"{joinType} {join.Table} {join.Alias} ON {join.On}");
+            }
+
+            return sql.ToString();
+        }
+
         public SQLiteConnection OpenConnection()
         {
             try
