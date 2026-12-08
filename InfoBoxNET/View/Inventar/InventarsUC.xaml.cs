@@ -174,10 +174,17 @@ namespace InfoBoxNET.View
             }
         }
 
-        private void OnImpExportInventar(object commandParam)
+        private async void OnImpExportInventar(object commandParam)
         {
-            if (commandParam is CommandButtons button && button == CommandButtons.ExportInventar)
+            if (commandParam is CommandButtons button && button == CommandButtons.ImportExportInventar)
             {
+                ChangeViewEventArgs args = new();
+                args.MenuButton = CommandButtons.ImportExportInventar;
+                args.FromPage = this.CurrentCtorArgs.MenuButton;
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
 
             }
         }

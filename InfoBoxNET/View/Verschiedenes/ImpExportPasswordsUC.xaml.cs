@@ -21,8 +21,11 @@ namespace InfoBoxNET.View
     using System.Windows;
     using System.Windows.Controls;
 
+    using DocumentFormat.OpenXml.Bibliography;
+
     using InfoBoxNET.Core;
     using InfoBoxNET.Core.Enums;
+    using InfoBoxNET.Model;
 
     /// <summary>
     /// Interaktionslogik für ImpExportPasswordsUC.xaml
@@ -116,6 +119,11 @@ namespace InfoBoxNET.View
         {
             try
             {
+                this.IsProgressOverlay = true;
+
+                this.ExportAllRows(this.ExportFolder);
+
+                this.IsProgressOverlay = false;
             }
             catch (Exception ex)
             {
@@ -147,6 +155,111 @@ namespace InfoBoxNET.View
             }
         }
         #endregion Command Events
+
+        private void ExportAllRows(string folder)
+        {
+            string exportSyncFile = string.Empty;
+            string symbol = string.Empty;
+
+            try
+            {
+                if (string.IsNullOrEmpty(this.ExportFolder) == true)
+                {
+                    this.Message.Warning("Verzeichnis", "Es wurde kein Verzeichnis ausgewählt");
+                    return;
+                }
+
+                exportSyncFile = $"{this.ExportFolder}\\PasswortSync.Tag";
+
+                if (Directory.Exists(folder) == false)
+                {
+                    Directory.CreateDirectory(folder);
+                }
+
+                this.ProgressText = "Export Passwortdaten [Region]";
+                this.ProgressValue = 33;
+                Thread.Sleep(500);
+                App.DoEvents();
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    List<InfoBoxNET.Model.Region> regions = ds.Connection.RecordSet<List<InfoBoxNET.Model.Region>>("SELECT * FROM TAB_Region").Get().Result;
+                    if (regions != null && regions.Count > 0)
+                    {
+                        regions.ToJson<Model.Region>(exportSyncFile);
+                    }
+                }
+
+                this.ProgressText = "Export Passwortdaten [Passwörter/Pin/Lizenzen]";
+                this.ProgressValue = 66;
+                Thread.Sleep(500);
+                App.DoEvents();
+
+                exportSyncFile = $"{this.ExportFolder}\\PasswortSync.Passwort";
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    List<InfoBoxNET.Model.PasswordPin> regions = ds.Connection.RecordSet<List<InfoBoxNET.Model.PasswordPin>>("SELECT * FROM TAB_PasswordPin").Get().Result;
+                    if (regions != null && regions.Count > 0)
+                    {
+                        regions.ToJson<Model.PasswordPin>(exportSyncFile);
+                    }
+
+                    this.ProgressText = "Export Passwortdaten [Attachments]";
+                    this.ProgressValue = 0;
+                    App.DoEvents();
+
+                    exportSyncFile = $"{this.ExportFolder}\\PasswortSync.Attachment";
+                    List<InfoBoxNET.Model.Attachment> attachments = ds.Connection.RecordSet<List<InfoBoxNET.Model.Attachment>>("SELECT * FROM TAB_Attachment").Get().Result;
+                    if (attachments != null && attachments.Count > 0)
+                    {
+                        double maxValue = attachments.Count;
+                        double stepValue = 0;
+
+                        attachments.ToJson<Model.Attachment>(exportSyncFile);
+
+                        string attachmentPath = Path.Combine(this.ExportFolder, "Attachments");
+                        if (Directory.Exists(attachmentPath) == false)
+                        {
+                            Directory.CreateDirectory(attachmentPath);
+                        }
+
+                        foreach (Attachment row in attachments)
+                        {
+                            ID objectId = row.ObjectId;
+                            byte[] content = row.Content;
+                            string extension = row.FileExtension;
+                            File.WriteAllBytes(Path.Combine(attachmentPath, $"{objectId}.{extension}"), content);
+
+                            stepValue++;
+                            this.ProgressValue = Convert.ToInt32(Math.Abs((stepValue / maxValue) * 100));
+                            Thread.Sleep(100);
+                            App.DoEvents();
+
+                        }
+                    }
+                }
+
+                this.ProgressValue = 100;
+                Thread.Sleep(500);
+                App.DoEvents();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("ExportAllRows:", ex);
+            }
+        }
 
         private void ImportAllRows(string folder)
         {
@@ -311,7 +424,7 @@ namespace InfoBoxNET.View
                                     FileDateTime = item.LastWriteTime,
                                     FileSize = item.Length,
                                     Content = fileData,
-                                    ObjectId = new Guid(Path.GetFileNameWithoutExtension(item.Name)),
+                                    ObjectId = new Guid(Path.GetFileNameWithoutExtension(item.Name).Replace(".","")),
                                     ObjectName = "PasswordPin",
                                 };
 

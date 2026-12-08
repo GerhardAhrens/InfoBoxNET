@@ -18,6 +18,7 @@ namespace InfoBoxNET.Model
     using System;
     using System.ComponentModel;
     using System.Data.SQLite;
+    using System.Text.Json.Serialization;
 
     using InfoBoxNET.Core.Enums;
 
@@ -46,6 +47,7 @@ namespace InfoBoxNET.Model
         [ColumnIndex("ObjectName", "ObjectName", ListSortDirection.Descending)]
         public string ObjectName { get; set; }
 
+        [JsonIgnore]
         [TableColumn(SQLiteDataType.BLOB)]
         public byte[] Content { get; set; }
 
