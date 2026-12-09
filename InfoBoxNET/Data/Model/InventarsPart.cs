@@ -16,9 +16,11 @@
 namespace InfoBoxNET.Model
 {
     using System.Data.SQLite;
+    using System.Text.Json.Serialization;
 
     public sealed partial class Inventars
     {
+        [JsonIgnore]
         public string FullName
         {
             get
@@ -34,6 +36,7 @@ namespace InfoBoxNET.Model
             }
         }
 
+        [JsonIgnore]
         public string Timestamp
         {
             get

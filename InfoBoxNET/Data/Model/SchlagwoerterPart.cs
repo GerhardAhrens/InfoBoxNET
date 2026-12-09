@@ -16,9 +16,11 @@
 namespace InfoBoxNET.Model
 {
     using System.Data.SQLite;
+    using System.Text.Json.Serialization;
 
     public sealed partial class Schlagwoerter
     {
+        [JsonIgnore]
         public string FullName
         {
             get
@@ -26,7 +28,8 @@ namespace InfoBoxNET.Model
                 return $"{this.Title}-{this.Rubrik}-{this.IsAktiv}";
             }
         }
-
+        
+        [JsonIgnore]
         public string Timestamp
         {
             get

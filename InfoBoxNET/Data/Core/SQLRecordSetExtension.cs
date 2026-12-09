@@ -649,11 +649,22 @@ namespace System.Data.SQLite
                                         {
                                             if (columnValue != DBNull.Value)
                                             {
-                                                itemProperty.SetValue(instance, dr.GetDateTime(i), null);
+                                                itemProperty.SetValue(instance, Convert.ToDateTime(columnValue, CultureInfo.CurrentCulture), null);
                                             }
                                             else
                                             {
                                                 itemProperty.SetValue(instance, new DateTime(1900,1,1), null);
+                                            }
+                                        }
+                                        else if (itemProperty.PropertyType == typeof(DateTime?))
+                                        {
+                                            if (columnValue != DBNull.Value)
+                                            {
+                                                itemProperty.SetValue(instance, Convert.ToDateTime(columnValue, CultureInfo.CurrentCulture), null);
+                                            }
+                                            else
+                                            {
+                                                itemProperty.SetValue(instance, new DateTime(1900, 1, 1), null);
                                             }
                                         }
                                         else if (itemProperty.PropertyType == typeof(bool))
@@ -700,7 +711,14 @@ namespace System.Data.SQLite
                                         {
                                             if (columnValue != DBNull.Value)
                                             {
-                                                itemProperty.SetValue(instance, columnValue, null);
+                                                try
+                                                {
+                                                    itemProperty.SetValue(instance, columnValue, null);
+                                                }
+                                                catch (Exception ex)
+                                                {
+                                                    string errorText = ex.Message;
+                                                }
                                             }
                                         }
                                     }

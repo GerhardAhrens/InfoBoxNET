@@ -114,8 +114,19 @@ namespace InfoBoxNET.View
 
         private void OnExport(object commandParam)
         {
+            if (string.IsNullOrEmpty(this.ExportFolder) == true)
+            {
+                this.Message.Warning("Verzeichnis", "Es wurde kein Verzeichnis ausgewählt");
+                return;
+            }
+
             try
             {
+                this.IsProgressOverlay = true;
+
+                this.ExportAllRows(this.ExportFolder);
+
+                this.IsProgressOverlay = false;
             }
             catch (Exception ex)
             {
@@ -148,19 +159,164 @@ namespace InfoBoxNET.View
         }
         #endregion Command Events
 
-        private void ImportAllRows(string folder)
+        private void ExportAllRows(string folder)
         {
-            string importSyncFile = string.Empty;
-            string symbol = string.Empty;
+            string exportSyncFile = string.Empty;
 
             try
             {
+                if (Directory.Exists(folder) == false)
+                {
+                    Directory.CreateDirectory(folder);
+                }
+
+                this.ProgressText = "Export Inventardaten [InventarTyp]";
+                this.ProgressValue = 20;
+                Thread.Sleep(500);
+                App.DoEvents();
+
+                exportSyncFile = $"{this.ExportFolder}\\InventarTyp.inv";
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    List<InfoBoxNET.Model.InventarTyp> invTyp = ds.Connection.RecordSet<List<InfoBoxNET.Model.InventarTyp>>("SELECT * FROM TAB_InventarTyp").Get().Result;
+                    if (invTyp != null && invTyp.Count > 0)
+                    {
+                        invTyp.ToJson<Model.InventarTyp>(exportSyncFile);
+                    }
+                }
+
+                this.ProgressText = "Export Inventardaten [VerkaeuferTyp]";
+                this.ProgressValue = 40;
+                Thread.Sleep(500);
+                App.DoEvents();
+
+                exportSyncFile = $"{this.ExportFolder}\\VerkaeuferTyp.inv";
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    List<InfoBoxNET.Model.VerkaeuferTyp> invTyp = ds.Connection.RecordSet<List<InfoBoxNET.Model.VerkaeuferTyp>>("SELECT * FROM TAB_VerkaeuferTyp").Get().Result;
+                    if (invTyp != null && invTyp.Count > 0)
+                    {
+                        invTyp.ToJson<Model.VerkaeuferTyp>(exportSyncFile);
+                    }
+                }
+
+                this.ProgressText = "Export Inventardaten [Schlagwörter]";
+                this.ProgressValue = 60;
+                Thread.Sleep(500);
+                App.DoEvents();
+
+                exportSyncFile = $"{this.ExportFolder}\\Schlagwoerter.inv";
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    List<InfoBoxNET.Model.Schlagwoerter> schlagwoerters = ds.Connection.RecordSet<List<InfoBoxNET.Model.Schlagwoerter>>("SELECT * FROM TAB_Schlagwoerter").Get().Result;
+                    if (schlagwoerters != null && schlagwoerters.Count > 0)
+                    {
+                        schlagwoerters.ToJson<Model.Schlagwoerter>(exportSyncFile);
+                    }
+                }
+
+                this.ProgressText = "Export Inventardaten [Inventars]";
+                this.ProgressValue = 80;
+                Thread.Sleep(500);
+                App.DoEvents();
+
+                exportSyncFile = $"{this.ExportFolder}\\Inventars.inv";
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    List<InfoBoxNET.Model.Inventars> inventar = ds.Connection.RecordSet<List<InfoBoxNET.Model.Inventars>>("SELECT * FROM TAB_Inventar").Get().Result;
+                    if (inventar != null && inventar.Count > 0)
+                    {
+                        inventar.ToJson<Model.Inventars>(exportSyncFile);
+                    }
+                }
+
+                this.ProgressValue = 100;
+                Thread.Sleep(500);
+                App.DoEvents();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("ExportAllRows:", ex);
+            }
+        }
+
+        private void ImportAllRows(string folder)
+        {
+            string importSyncFile = string.Empty;
+
+            try
+            {
+                importSyncFile = $"{this.ImportFolder}\\InventarTyp.inv";
+                if (File.Exists(importSyncFile) == false)
+                {
+                    return;
+                }
+
+                string jsonText = File.ReadAllText(importSyncFile);
+                List<InfoBoxNET.Model.InventarTyp> importInventarTyp = jsonText.JsonToList<InfoBoxNET.Model.InventarTyp>();
+                if (importInventarTyp != null && importInventarTyp.Count > 0)
+                {
+                    this.ProgressText = "Import Inventar [InventarTyp]";
+                    this.ProgressValue = 0;
+                    App.DoEvents();
+
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
+
+                        int deleteCount = ds.Connection.RecordSet<int>("DELETE FROM TAB_InventarTyp").Execute().Result;
+                        if (deleteCount >= 0)
+                        {
+                            double stepValue = 0;
+                            double maxValue = importInventarTyp.Count;
+                            foreach (InfoBoxNET.Model.InventarTyp inventarTyp in importInventarTyp)
+                            {
+                                stepValue++;
+                                this.ProgressValue = Convert.ToInt32(Math.Abs((stepValue / maxValue) * 100));
+                                Thread.Sleep(500);
+                                App.DoEvents();
+                                ds.InsertRow<InfoBoxNET.Model.InventarTyp>(inventarTyp);
+                            }
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
                 throw new InvalidOperationException("ImportAllRows:", ex);
             }
         }
-
     }
 }

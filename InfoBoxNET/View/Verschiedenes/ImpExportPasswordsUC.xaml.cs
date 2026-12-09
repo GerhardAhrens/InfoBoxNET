@@ -159,7 +159,6 @@ namespace InfoBoxNET.View
         private void ExportAllRows(string folder)
         {
             string exportSyncFile = string.Empty;
-            string symbol = string.Empty;
 
             try
             {
@@ -221,7 +220,7 @@ namespace InfoBoxNET.View
                     App.DoEvents();
 
                     exportSyncFile = $"{this.ExportFolder}\\PasswortSync.Attachment";
-                    List<InfoBoxNET.Model.Attachment> attachments = ds.Connection.RecordSet<List<InfoBoxNET.Model.Attachment>>("SELECT * FROM TAB_Attachment").Get().Result;
+                    List<InfoBoxNET.Model.Attachment> attachments = ds.Connection.RecordSet<List<InfoBoxNET.Model.Attachment>>("SELECT * FROM TAB_Attachment WHERE ObjectName = 'PasswordPin'").Get().Result;
                     if (attachments != null && attachments.Count > 0)
                     {
                         double maxValue = attachments.Count;
@@ -229,7 +228,7 @@ namespace InfoBoxNET.View
 
                         attachments.ToJson<Model.Attachment>(exportSyncFile);
 
-                        string attachmentPath = Path.Combine(this.ExportFolder, "Attachments");
+                        string attachmentPath = Path.Combine(this.ExportFolder, $"Attachments{nameof(PasswordPin)}");
                         if (Directory.Exists(attachmentPath) == false)
                         {
                             Directory.CreateDirectory(attachmentPath);
@@ -378,7 +377,7 @@ namespace InfoBoxNET.View
                     }
                 }
 
-                importSyncFile = Path.Combine(this.ImportFolder, "Attachments");
+                importSyncFile = Path.Combine(this.ImportFolder, $"Attachments{ nameof(PasswordPin)}");
                 if (Directory.Exists(importSyncFile) == false)
                 {
                     return;
