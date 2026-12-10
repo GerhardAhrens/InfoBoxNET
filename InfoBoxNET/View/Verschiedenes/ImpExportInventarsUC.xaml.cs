@@ -274,12 +274,12 @@ namespace InfoBoxNET.View
 
             try
             {
-                importSyncFile = $"{this.ImportFolder}\\InventarTyp.inv";
-                if (File.Exists(importSyncFile) == false)
+                if (Directory.Exists(folder) == false)
                 {
                     return;
                 }
 
+                importSyncFile = $"{this.ImportFolder}\\InventarTyp.inv";
                 string jsonText = File.ReadAllText(importSyncFile);
                 List<InfoBoxNET.Model.InventarTyp> importInventarTyp = jsonText.JsonToList<InfoBoxNET.Model.InventarTyp>();
                 if (importInventarTyp != null && importInventarTyp.Count > 0)
@@ -312,6 +312,113 @@ namespace InfoBoxNET.View
                         }
                     }
                 }
+
+                importSyncFile = $"{this.ImportFolder}\\VerkaeuferTyp.inv";
+                jsonText = File.ReadAllText(importSyncFile);
+                List<InfoBoxNET.Model.VerkaeuferTyp> importVerkaeuferTyp = jsonText.JsonToList<InfoBoxNET.Model.VerkaeuferTyp>();
+                if (importVerkaeuferTyp != null && importVerkaeuferTyp.Count > 0)
+                {
+                    this.ProgressText = "Import Inventar [VerkaeuferTyp]";
+                    this.ProgressValue = 0;
+                    App.DoEvents();
+
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
+
+                        int deleteCount = ds.Connection.RecordSet<int>("DELETE FROM TAB_VerkaeuferTyp").Execute().Result;
+                        if (deleteCount >= 0)
+                        {
+                            double stepValue = 0;
+                            double maxValue = importVerkaeuferTyp.Count;
+                            foreach (InfoBoxNET.Model.VerkaeuferTyp verkaeuferTyp in importVerkaeuferTyp)
+                            {
+                                stepValue++;
+                                this.ProgressValue = Convert.ToInt32(Math.Abs((stepValue / maxValue) * 100));
+                                Thread.Sleep(500);
+                                App.DoEvents();
+                                ds.InsertRow<InfoBoxNET.Model.VerkaeuferTyp>(verkaeuferTyp);
+                            }
+                        }
+                    }
+                }
+
+                importSyncFile = $"{this.ImportFolder}\\Schlagwoerter.inv";
+                jsonText = File.ReadAllText(importSyncFile);
+                List<InfoBoxNET.Model.Schlagwoerter> importSchlagwoerter = jsonText.JsonToList<InfoBoxNET.Model.Schlagwoerter>();
+                if (importSchlagwoerter != null && importSchlagwoerter.Count > 0)
+                {
+                    this.ProgressText = "Import Inventar [Schlagwörter]";
+                    this.ProgressValue = 0;
+                    App.DoEvents();
+
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
+
+                        int deleteCount = ds.Connection.RecordSet<int>("DELETE FROM TAB_Schlagwoerter").Execute().Result;
+                        if (deleteCount >= 0)
+                        {
+                            double stepValue = 0;
+                            double maxValue = importSchlagwoerter.Count;
+                            foreach (InfoBoxNET.Model.Schlagwoerter schlagwoerter in importSchlagwoerter)
+                            {
+                                stepValue++;
+                                this.ProgressValue = Convert.ToInt32(Math.Abs((stepValue / maxValue) * 100));
+                                Thread.Sleep(500);
+                                App.DoEvents();
+                                ds.InsertRow<InfoBoxNET.Model.Schlagwoerter>(schlagwoerter);
+                            }
+                        }
+                    }
+                }
+
+                importSyncFile = $"{this.ImportFolder}\\Inventars.inv";
+                jsonText = File.ReadAllText(importSyncFile);
+                List<InfoBoxNET.Model.Inventars> importInventars = jsonText.JsonToList<InfoBoxNET.Model.Inventars>();
+                if (importInventars != null && importInventars.Count > 0)
+                {
+                    this.ProgressText = "Import Inventar [Inventars]";
+                    this.ProgressValue = 0;
+                    App.DoEvents();
+
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
+
+                        int deleteCount = ds.Connection.RecordSet<int>("DELETE FROM TAB_Inventar").Execute().Result;
+                        if (deleteCount >= 0)
+                        {
+                            double stepValue = 0;
+                            double maxValue = importInventars.Count;
+                            foreach (InfoBoxNET.Model.Inventars inventar in importInventars)
+                            {
+                                stepValue++;
+                                this.ProgressValue = Convert.ToInt32(Math.Abs((stepValue / maxValue) * 100));
+                                Thread.Sleep(500);
+                                App.DoEvents();
+                                ds.InsertRow<InfoBoxNET.Model.Inventars>(inventar);
+                            }
+                        }
+                    }
+                }
+
+                this.ProgressValue = 100;
+                Thread.Sleep(500);
+                App.DoEvents();
+
             }
             catch (Exception ex)
             {
