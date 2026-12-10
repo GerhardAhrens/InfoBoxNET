@@ -47,15 +47,15 @@
                 Command="{Binding Path=AddEntryCommand}"
                 CommandParameter="{x:Static core:CommandButtons.AddEntry}"
                 Image="{StaticResource ResourceKey=IconAddEntry}"
-                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}"
-                ToolTipText="Eintrag hinzufügen" />
+                ToolTipText="Eintrag hinzufügen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
 
             <UI:MenuButton
                 Command="{Binding Path=DeleteEntryCommand}"
                 CommandParameter="{x:Static core:CommandButtons.DeleteEntry}"
                 Image="{StaticResource ResourceKey=IconDeleteEntry}"
-                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}"
-                ToolTipText="Eintrag löschen" />
+                ToolTipText="Eintrag löschen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
 
             <UI:MenuButton
                 Command="{Binding Path=ExportInventarCommand}"
@@ -168,9 +168,10 @@
                         DoubleClickCommand="{Binding Path=DoubleClickEntryCommand}"
                         ItemsSource="{Binding Path=DialogDataView}"
                         RowHeight="30"
-                        SelectedItem="{Binding Path=CurrentSelectedItem, UpdateSourceTrigger=PropertyChanged}"
                         RowNumberHeader="*"
                         RowNumberTextStyle="{StaticResource ResourceKey=RowNumberStyle}"
+                        RowNumberWidth="40"
+                        SelectedItem="{Binding Path=CurrentSelectedItem, UpdateSourceTrigger=PropertyChanged}"
                         SelectedItemChangedCommand="{Binding Path=SelectEntryCommand}"
                         SelectionMode="Single"
                         ShowRowNumbers="True">

@@ -14,7 +14,7 @@
     <Grid
         x:Name="gridMain"
         Background="Transparent"
-        ColumnDefinitions="*,300"
+        ColumnDefinitions="*,330"
         RowDefinitions="Auto,Auto,Auto,Auto,Auto, Auto,Auto,Auto,Auto,*">
         <UI:IconTextBox
             x:Name="TitelField"
@@ -28,6 +28,177 @@
             KeyboardNavigation.TabIndex="1"
             Text="{Binding Path=CurrentRow.Title, UpdateSourceTrigger=PropertyChanged}"
             ToolTip="Titel eingeben" />
+
+        <UI:IconMultilineTextBox
+            Grid.Row="1"
+            Margin="0,5,0,0"
+            Icon="{StaticResource ResourceKey=IconSoftware_Note}"
+            IconBackground="Transparent"
+            MaxLength="1000"
+            Text="{Binding Path=CurrentRow.Description, UpdateSourceTrigger=PropertyChanged}"
+            VisibleLines="2"
+            Watermark="Anmerkung und Notizen" />
+
+        <UI:IconMultilineTextBox
+            Grid.Row="2"
+            Margin="0,5,0,0"
+            Icon="{StaticResource ResourceKey=IconSoftware_Note}"
+            IconBackground="Transparent"
+            MaxLength="1000"
+            Text="{Binding Path=CurrentRow.InventarInfo, UpdateSourceTrigger=PropertyChanged}"
+            VisibleLines="2"
+            Watermark="Weitere Bemerkungen zum Inventar" />
+
+        <Grid
+            Grid.Row="3"
+            Grid.Column="0"
+            Margin="0,5,0,0"
+            Background="White"
+            ColumnDefinitions="45,5,*"
+            RowDefinitions="40">
+
+            <UI:SymbolImage
+                Grid.Column="0"
+                Width="30"
+                Height="30"
+                Margin="0,0,5,0"
+                VerticalAlignment="Center"
+                Icon="{StaticResource ResourceKey=IconSoftware_Note}" />
+
+            <Border
+                Grid.Column="1"
+                BorderBrush="LightGray"
+                BorderThickness="1,0,0,0" />
+
+            <UI:WindowComboBox Grid.Column="2" />
+        </Grid>
+
+        <UI:IconTextBox
+            Grid.Row="4"
+            Grid.Column="0"
+            Height="30"
+            Margin="0,5,0,0"
+            Icon="{StaticResource ResourceKey=IconPageHeader}"
+            IconBackground="Transparent"
+            KeyboardNavigation.IsTabStop="True"
+            KeyboardNavigation.TabIndex="1"
+            Text="{Binding Path=CurrentRow.Ablageort, UpdateSourceTrigger=PropertyChanged}"
+            ToolTip="Ablageort, Raum des Inventars eingeben"
+            Watermark="Ablageort" />
+
+        <Grid
+            Grid.Row="5"
+            Grid.Column="0"
+            Margin="0,5,0,0"
+            Background="Transparent"
+            ColumnDefinitions="45,5,*"
+            RowDefinitions="40">
+
+            <Border Background="White">
+                <UI:SymbolImage
+                    Grid.Column="0"
+                    Width="30"
+                    Height="30"
+                    Margin="0,0,5,0"
+                    VerticalAlignment="Center"
+                    Icon="{StaticResource ResourceKey=IconSoftware_Note}" />
+            </Border>
+
+            <Border
+                Grid.Column="1"
+                Background="White"
+                BorderBrush="LightGray"
+                BorderThickness="1,0,0,0" />
+
+            <UI:DateTextBox
+                Grid.Column="2"
+                Width="200"
+                HorizontalAlignment="Left" />
+        </Grid>
+
+        <Grid
+            Grid.Row="6"
+            Grid.Column="0"
+            Margin="0,5,0,0"
+            Background="White"
+            ColumnDefinitions="45,5,*"
+            RowDefinitions="40">
+
+            <UI:SymbolImage
+                Grid.Column="0"
+                Width="30"
+                Height="30"
+                Margin="0,0,5,0"
+                VerticalAlignment="Center"
+                Icon="{StaticResource ResourceKey=IconSoftware_Note}" />
+
+            <Border
+                Grid.Column="1"
+                BorderBrush="LightGray"
+                BorderThickness="1,0,0,0" />
+
+            <UI:WindowComboBox Grid.Column="2" />
+        </Grid>
+
+        <UI:WindowNumberBox
+            Grid.Row="7"
+            Grid.Column="0"
+            Width="250"
+            Height="30"
+            Margin="0,5,0,0"
+            HorizontalAlignment="Left"
+            Icon="{StaticResource ResourceKey=IconCurrency}"
+            KeyboardNavigation.IsTabStop="True"
+            KeyboardNavigation.TabIndex="1"
+            NumberType="Currency"
+            Text="{Binding Path=CurrentRow.KaufBetrag, UpdateSourceTrigger=PropertyChanged}"
+            ToolTip="Ursprünglicher Kaufbetrag eingeben" />
+
+        <UI:WindowAutoCompleteTextBox
+            Grid.Row="8"
+            Grid.Column="0"
+            Height="30"
+            Margin="0,5,0,0"
+            VerticalAlignment="Top"
+            HighlightBrush="#CDE4FF"
+            Icon="{StaticResource IconDatabase_User}"
+            ObservableSuggestions="{Binding Path=SchlagworteSource}"
+            Placeholder="Schlagworte"
+            SuggestionMaxHeight="200"
+            Text="{Binding Path=CurrentRow.Schlagworte, UpdateSourceTrigger=PropertyChanged}" />
+
+        <StackPanel
+            Grid.Row="0"
+            Grid.RowSpan="10"
+            Grid.Column="1"
+            Margin="0,5,0,0"
+            Orientation="Vertical">
+            <UI:ImageBox
+                Width="270"
+                Height="270"
+                VerticalAlignment="Top"
+                ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}" />
+
+            <UI:SplitButton
+                Width="270"
+                Height="40"
+                Margin="0,10,0,0"
+                Background="White"
+                Command="{Binding Path=SelectPictureCommand}"
+                CommandParameter="{x:Static core:CommandButtons.AddEntry}"
+                Header="Inventarbild"
+                ItemsSource="{Binding Path=AddButtonItem}" />
+
+            <UI:SplitButton
+                Width="270"
+                Height="40"
+                Margin="0,10,0,0"
+                Background="White"
+                Command="{Binding Path=SelectPictureCommand}"
+                CommandParameter="{x:Static core:CommandButtons.AddEntry}"
+                Header="Kaufbeleg"
+                ItemsSource="{Binding Path=AddButtonItem}" />
+        </StackPanel>
 
     </Grid>
 </base:UserControlBase>
