@@ -43,6 +43,12 @@ namespace InfoBoxNET.Model
 
         [ViewColumn("I.Ablageort")]
         public string Ablageort { get; set; }
+        
+        [ViewColumn("I.Schlagworte")]
+        public string Schlagworte { get; set; }
+
+        [ViewColumn("I.IsAktiv")]
+        public bool IsAktiv { get; set; }
 
         [ViewColumn("IT.Title", "InventarTypTitle")]
         public string InventarTypTitle { get; set; }
