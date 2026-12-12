@@ -67,7 +67,8 @@
                 Height="30"
                 Margin="0,0,5,0"
                 VerticalAlignment="Center"
-                Icon="{StaticResource ResourceKey=IconSoftware_Note}" />
+                Icon="{StaticResource ResourceKey=InventoryTypeIcon}"
+                ToolTip="Inventartyp" />
 
             <Border
                 Grid.Column="1"
@@ -90,7 +91,7 @@
             Grid.Column="0"
             Height="30"
             Margin="0,5,0,0"
-            Icon="{StaticResource ResourceKey=IconPageHeader}"
+            Icon="{StaticResource ResourceKey=StorageLocationIcon}"
             IconBackground="Transparent"
             KeyboardNavigation.IsTabStop="True"
             KeyboardNavigation.TabIndex="5"
@@ -113,7 +114,7 @@
                     Height="30"
                     Margin="0,0,5,0"
                     VerticalAlignment="Center"
-                    Icon="{StaticResource ResourceKey=IconSoftware_Note}" />
+                    Icon="{StaticResource ResourceKey=PurchaseDateIcon}" />
             </Border>
 
             <Border
@@ -146,7 +147,7 @@
                 Height="30"
                 Margin="0,0,5,0"
                 VerticalAlignment="Center"
-                Icon="{StaticResource ResourceKey=IconSoftware_Note}" />
+                Icon="{StaticResource ResourceKey=ShopIcon}" />
 
             <Border
                 Grid.Column="1"

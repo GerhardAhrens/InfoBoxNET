@@ -2072,6 +2072,220 @@
     <!--#endregion Icons für die Funktion zur Passwort Verwaltung-->
 
     <!--#region Icons für die Funktion zur Inventarverwaltung-->
+    <DrawingImage x:Key="InventoryTypeIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Lagerkarton: Oberseite  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M4,7 L12,3 L20,7 L12,11 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Linke Kartonseite  -->
+                <GeometryDrawing Brush="#FFE8E8E8" Geometry="M4,7 L12,11 V21 L4,17 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Rechte Kartonseite  -->
+                <GeometryDrawing Brush="#FFF5F5F5" Geometry="M12,11 L20,7 V17 L12,21 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Kartonverschluss  -->
+                <GeometryDrawing Brush="{x:Null}">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF808080"
+                            StartLineCap="Round"
+                            Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <LineGeometry StartPoint="12,3" EndPoint="12,11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!--  Blaues Typenschild  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M13.5,12.5 H18.5 V16.5 L16,18.5 L13.5,16.5 Z" />
+
+                <!--  Kategorie-Markierung  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M15,13.5 H17 V14.5 H15 Z M15,15.2 H17 V16.2 H15 Z" />
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="ShopIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Ladenfassade  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M4,9 H20 V21 H4 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Dach / obere Ladenkante  -->
+                <GeometryDrawing Brush="#FFE8E8E8" Geometry="M3,8 L5,3 H19 L21,8 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Blaue Markise  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M3,8 H21 V10 C21,11.1 20.1,12 19,12 C17.9,12 17,11.1 17,10 C17,11.1 16.1,12 15,12 C13.9,12 13,11.1 13,10 C13,11.1 12.1,12 11,12 C9.9,12 9,11.1 9,10                           C9,11.1 8.1,12 7,12 C5.9,12 5,11.1 5,10 C5,11.1 4.1,12 3,12 Z" />
+
+                <!--  Linke Schaufensterscheibe  -->
+                <GeometryDrawing Brush="#FFDCEEFF" Geometry="M6,13 H11 V18 H6 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF606060" Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Rechte Schaufensterscheibe  -->
+                <GeometryDrawing Brush="#FFDCEEFF" Geometry="M13,13 H18 V18 H13 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF606060" Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Eingangstür  -->
+                <GeometryDrawing Brush="#FFE8E8E8" Geometry="M11,15 H13 V21 H11 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF606060" Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Türgriff  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M12.3,17.5 A0.35,0.35 0 1 1 12.299,17.5 Z" />
+
+                <!--  Bodenlinie  -->
+                <GeometryDrawing Brush="{x:Null}">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            StartLineCap="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <LineGeometry StartPoint="2,21" EndPoint="22,21" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="StorageLocationIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Standort-Pin  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M12,2 C7.6,2 4,5.6 4,10 C4,15.2 12,22 12,22 C12,22 20,15.2 20,10 C20,5.6 16.4,2 12,2 Z" />
+
+                <!--  Innerer Kreis des Pins  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M12,5.5 A4.5,4.5 0 1 1 11.999,5.5 Z" />
+
+                <!--  Lagerbox: Oberseite  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M8.2,9 L12,7 L15.8,9 L12,11 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="0.9" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Lagerbox: linke Seite  -->
+                <GeometryDrawing Brush="#FFE8E8E8" Geometry="M8.2,9 L12,11 V15 L8.2,13 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="0.9" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Lagerbox: rechte Seite  -->
+                <GeometryDrawing Brush="#FFF5F5F5" Geometry="M12,11 L15.8,9 V13 L12,15 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="0.9" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="PurchaseDateIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Kalenderblatt  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M4,5 H20 V20 H4 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.4" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Kalenderkopf  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M4,5 H20 V9 H4 Z" />
+
+                <!--  Kalenderaufhängungen  -->
+                <GeometryDrawing Brush="#FF606060" Geometry="M7,2.5 H8.5 V7 H7 Z M15.5,2.5 H17 V7 H15.5 Z" />
+
+                <!--  Kalender-Tagesfelder  -->
+                <GeometryDrawing Brush="#FF909090" Geometry="M7,11 H9 V13 H7 Z M11,11 H13 V13 H11 Z M15,11 H17 V13 H15 Z M7,15 H9 V17 H7 Z M11,15 H13 V17 H11 Z" />
+
+                <!--  Markierter Kauftag  -->
+                <GeometryDrawing Brush="#FF4CAF50" Geometry="M15,14 H18 V17 H15 Z" />
+
+                <!--  Kaufbestätigung  -->
+                <GeometryDrawing Brush="{x:Null}">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FFFFFFFF"
+                            EndLineCap="Round"
+                            LineJoin="Round"
+                            StartLineCap="Round"
+                            Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M15.5,15.5 L16.3,16.3 L17.5,14.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
     <DrawingImage x:Key="InventoryIcon">
         <DrawingImage.Drawing>
             <DrawingGroup>
