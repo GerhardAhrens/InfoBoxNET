@@ -293,6 +293,45 @@ namespace InfoBoxNET.View
         {
             if (commandParam is AdvancedTabItem tabItem)
             {
+                Inventars rowView = ((InventarDetailUC)tabItem.Content).CurrentRow;
+                DataRowAction rowAction = ((InventarDetailUC)tabItem.Content).RowAction;
+
+                string errorMessage = string.Empty;
+                if (this.ModelValidationInventar(rowView, out errorMessage) == false)
+                {
+                    MessageBoxResult validResult = this.Message.CheckValidation("Eingabefehler", errorMessage);
+                    if (validResult == MessageBoxResult.Cancel)
+                    {
+                        this.InventarsTabControl.Items.Remove(tabItem);
+                    }
+
+                    return;
+                }
+
+                if (rowAction == DataRowAction.Change)
+                {
+                    Inventars inventarOriginal = this.CurrentSelectedItem.ToModel<Inventars>();
+                    IEnumerable<PropertyDifference> areEqual = PropertyComparer.Compare(rowView, inventarOriginal);
+                    if (areEqual.Any() == true)
+                    {
+                        string titel = rowView.Title;
+                        MessageBoxResult result = this.Message.CancelQuestion("Änderungen speichern", $"Die Änderungen am Eintrag [{titel}] wurden noch nicht gespeichert. Wollen Sie die Änderungen speichern oder verwerfen. Der Tab wird danach geschlossen.");
+                        if (result == MessageBoxResult.Yes)
+                        {
+
+                        }
+                        else if (result == MessageBoxResult.Cancel)
+                        {
+                            this.InventarsTabControl.Items.Remove(tabItem);
+                        }
+                    }
+                }
+                else if (rowAction == DataRowAction.Add)
+                {
+
+
+                }
+
                 this.InventarsTabControl.Items.Remove(tabItem);
                 this.LoadDataHandler(true, this.RowPosition);
                 this.IsLoadingDetail = Visibility.Visible;
@@ -367,6 +406,24 @@ namespace InfoBoxNET.View
                 string errorText = $"Error in {nameof(this.OnLoaded)}: {ex.Message}";
                 throw;
             }
+        }
+
+        private bool ModelValidationInventar(Inventars rowView, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+            if (string.IsNullOrEmpty(rowView.Title) == true)
+            {
+                errorMessage = "Titel darf nicht leer sein.";
+                return false;
+            }
+
+            if (rowView.KaufBetrag == 0)
+            {
+                errorMessage = "Kaufbetrag darf nicht leer sein.";
+                return false;
+            }
+
+            return true;
         }
 
         private DrawingImage CreateDrawingImageFromString()

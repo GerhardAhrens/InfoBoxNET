@@ -27,7 +27,8 @@
             KeyboardNavigation.IsTabStop="True"
             KeyboardNavigation.TabIndex="1"
             Text="{Binding Path=CurrentRow.Title, UpdateSourceTrigger=PropertyChanged}"
-            ToolTip="Titel eingeben" />
+            ToolTip="Titel eingeben"
+            Watermark="Inventartitel" />
 
         <UI:IconMultilineTextBox
             Grid.Row="1"
@@ -186,7 +187,7 @@
             Margin="0,5,0,0"
             VerticalAlignment="Top"
             HighlightBrush="#CDE4FF"
-            Icon="{StaticResource IconDatabase_User}"
+            Icon="{StaticResource ResourceKey=TagIcon}"
             KeyboardNavigation.IsTabStop="True"
             KeyboardNavigation.TabIndex="9"
             ObservableSuggestions="{Binding Path=SchlagworteSource}"
