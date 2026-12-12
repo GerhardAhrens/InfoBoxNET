@@ -1053,6 +1053,7 @@ namespace InfoBoxNET.View
                         {
                             if (ds.UpdateRow<PasswordPin>(rowView) == true)
                             {
+                                /* Eventuell vorhandene Bilder speichern */
                                 if (rowView.Photo == null)
                                 {
                                     if (ds.Connection == null)

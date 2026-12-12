@@ -293,48 +293,66 @@ namespace InfoBoxNET.View
         {
             if (commandParam is AdvancedTabItem tabItem)
             {
-                Inventars rowView = ((InventarDetailUC)tabItem.Content).CurrentRow;
-                DataRowAction rowAction = ((InventarDetailUC)tabItem.Content).RowAction;
-
-                string errorMessage = string.Empty;
-                if (this.ModelValidationInventar(rowView, out errorMessage) == false)
+                if (tabItem.Name != "")
                 {
-                    MessageBoxResult validResult = this.Message.CheckValidation("Eingabefehler", errorMessage);
-                    if (validResult == MessageBoxResult.Cancel)
+                    Inventars rowView = ((InventarDetailUC)tabItem.Content).CurrentRow;
+                    DataRowAction rowAction = ((InventarDetailUC)tabItem.Content).RowAction;
+
+                    string errorMessage = string.Empty;
+                    if (this.ModelValidationInventar(rowView, out errorMessage) == false)
                     {
-                        this.InventarsTabControl.Items.Remove(tabItem);
-                    }
-
-                    return;
-                }
-
-                if (rowAction == DataRowAction.Change)
-                {
-                    Inventars inventarOriginal = this.CurrentSelectedItem.ToModel<Inventars>();
-                    IEnumerable<PropertyDifference> areEqual = PropertyComparer.Compare(rowView, inventarOriginal);
-                    if (areEqual.Any() == true)
-                    {
-                        string titel = rowView.Title;
-                        MessageBoxResult result = this.Message.CancelQuestion("Änderungen speichern", $"Die Änderungen am Eintrag [{titel}] wurden noch nicht gespeichert. Wollen Sie die Änderungen speichern oder verwerfen. Der Tab wird danach geschlossen.");
-                        if (result == MessageBoxResult.Yes)
-                        {
-
-                        }
-                        else if (result == MessageBoxResult.Cancel)
+                        MessageBoxResult validResult = this.Message.CheckValidation("Eingabefehler", errorMessage);
+                        if (validResult == MessageBoxResult.Cancel)
                         {
                             this.InventarsTabControl.Items.Remove(tabItem);
                         }
+
+                        return;
                     }
+
+                    if (rowAction == DataRowAction.Change)
+                    {
+                        Inventars inventarOriginal = this.CurrentSelectedItem.ToModel<Inventars>();
+                        IEnumerable<PropertyDifference> areEqual = PropertyComparer.Compare(rowView, inventarOriginal);
+                        if (areEqual.Any() == true)
+                        {
+                            string titel = rowView.Title;
+                            MessageBoxResult result = this.Message.CancelQuestion("Änderungen speichern", $"Die Änderungen am Eintrag [{titel}] wurden noch nicht gespeichert. Wollen Sie die Änderungen speichern oder verwerfen. Der Tab wird danach geschlossen.");
+                            if (result == MessageBoxResult.Yes)
+                            {
+                                ID rowId = rowView.Id;
+                                /* Änderungen speichern */
+                                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                                {
+                                    if (ds.UpdateRow<Inventars>(rowView) == true)
+                                    {
+                                        /* Eventuell vorhandene Bilder speichern */
+
+                                        if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                                        {
+                                            await App.EventAgg.PublishAsync(new StatusEvent($"Eintrag '{titel}' aktualisiert. Bereit: {this.RowCount} Einträge"));
+                                        }
+                                    }
+                                }
+                            }
+                            else if (result == MessageBoxResult.Cancel)
+                            {
+                                this.InventarsTabControl.Items.Remove(tabItem);
+                            }
+                        }
+
+                        this.InventarsTabControl.Items.Remove(tabItem);
+                    }
+                    else if (rowAction == DataRowAction.Add)
+                    {
+
+
+                    }
+
+                    this.InventarsTabControl.Items.Remove(tabItem);
+                    this.LoadDataHandler(true, this.RowPosition);
+                    this.IsLoadingDetail = Visibility.Visible;
                 }
-                else if (rowAction == DataRowAction.Add)
-                {
-
-
-                }
-
-                this.InventarsTabControl.Items.Remove(tabItem);
-                this.LoadDataHandler(true, this.RowPosition);
-                this.IsLoadingDetail = Visibility.Visible;
             }
         }
 

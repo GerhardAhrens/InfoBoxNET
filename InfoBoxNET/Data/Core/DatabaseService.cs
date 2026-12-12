@@ -576,15 +576,13 @@ namespace System.Data.SQLite
                         string parameterName = "@key_" + property.Name;
                         whereClauses.Add($"[{property.Name}] = {parameterName}");
                         object value = property.GetValue(dataObject, null);
-                        if (value != null && value.GetType() == typeof(Guid))
-                        {
-                            value = value.ToString();
-                        }
 
                         command.Parameters.AddWithValue(parameterName, GetSQLiteValue(value));
                     }
 
                     command.CommandText = $"UPDATE [{tableName}] SET {string.Join(", ", setClauses)} WHERE {string.Join(" AND ", whereClauses)}";
+
+                    var aa = command.Dump().ToSql();
 
                     int affectedRows = command.ExecuteNonQuery();
 
@@ -835,12 +833,12 @@ namespace System.Data.SQLite
 
             if (value is Guid guid)
             {
-                return guid.ToString();
+                return guid.ToString().ToUpper();
             }
 
             if (value is DateTime dateTime)
             {
-                return dateTime.ToString("yyyy-MM-dd HH:mm:ss.fffffff");
+                return dateTime.ToString("yyyy-MM-dd HH:mm:ss");
             }
 
             if (value is DateTimeOffset dateTimeOffset)
