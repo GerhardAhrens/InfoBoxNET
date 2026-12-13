@@ -201,8 +201,8 @@
             Margin="0,5,0,0"
             Orientation="Vertical">
             <UI:ImageBox
-                Width="270"
-                Height="270"
+                Width="300"
+                Height="300"
                 VerticalAlignment="Top"
                 ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}" />
 
@@ -211,20 +211,20 @@
                 Height="40"
                 Margin="0,10,0,0"
                 Background="White"
-                Command="{Binding Path=SelectPictureCommand}"
-                CommandParameter="{x:Static core:CommandButtons.AddEntry}"
+                Command="{Binding Path=ShowInventarCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ShowInventarImage}"
                 Header="Inventarbild"
-                ItemsSource="{Binding Path=AddButtonItem}" />
+                ItemsSource="{Binding Path=AddButtonInventar}" />
 
             <UI:SplitButton
                 Width="270"
                 Height="40"
                 Margin="0,10,0,0"
                 Background="White"
-                Command="{Binding Path=SelectPictureCommand}"
-                CommandParameter="{x:Static core:CommandButtons.AddEntry}"
+                Command="{Binding Path=ShowPaymentCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ShowPaymentImage}"
                 Header="Kaufbeleg"
-                ItemsSource="{Binding Path=AddButtonItem}" />
+                ItemsSource="{Binding Path=AddButtonPayment}" />
         </StackPanel>
 
     </Grid>

@@ -38,6 +38,10 @@
         PrintInventarDocument = 20,
         [Description("Import / Export Inventar")]
         ImportExportInventar = 21,
+        [Description("Anzeigen Inverntarbild")]
+        ShowInventarImage = 22,
+        [Description("Anzeigen Kaufbeleg")]
+        ShowPaymentImage = 23,
         [Description("Katalog Passwortgruppe")]
         CatPasswordGroup = 50,
         [Description("Katalog Inventartypen")]
