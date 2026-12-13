@@ -362,21 +362,21 @@
         {
             base.OnApplyTemplate();
 
-            _clearButton = GetTemplateChild("PART_ClearButton") as Button;
+            this._clearButton = this.GetTemplateChild("PART_ClearButton") as Button;
 
-            _currencySymbolText = GetTemplateChild("PART_CurrencySymbol") as TextBlock;
+            this._currencySymbolText = this.GetTemplateChild("PART_CurrencySymbol") as TextBlock;
 
-            _iconImage = GetTemplateChild("PART_Icon") as Image;
+            this._iconImage = this.GetTemplateChild("PART_Icon") as Image;
 
-            if (_clearButton != null)
+            if (this._clearButton != null)
             {
-                _clearButton.Click -= ClearButton_Click;
-                _clearButton.Click += ClearButton_Click;
+                this._clearButton.Click -= this.ClearButton_Click;
+                this._clearButton.Click += this.ClearButton_Click;
             }
 
-            UpdateClearButton();
-            UpdateCurrencySymbol();
-            UpdateIconVisibility();
+            this.UpdateClearButton();
+            this.UpdateCurrencySymbol();
+            this.UpdateIconVisibility();
         }
 
         #endregion
@@ -432,20 +432,20 @@
 
         new public void Clear()
         {
-            if (IsReadOnly)
+            if (this.IsReadOnly)
             {
                 return;
             }
 
-            RaiseEvent(new RoutedEventArgs(ClearButtonClickedEvent, this));
+            this.RaiseEvent(new RoutedEventArgs(ClearButtonClickedEvent, this));
 
-            Text = string.Empty;
-            CaretIndex = 0;
+            this.Text = string.Empty;
+            this.CaretIndex = 0;
         }
 
         private void ClearButton_Click(object sender, RoutedEventArgs e)
         {
-            Clear();
+            this.Clear();
             e.Handled = true;
         }
 
@@ -455,17 +455,19 @@
 
         private void UpdateClearButton()
         {
-            if (_clearButton == null)
+            if (this._clearButton == null)
+            {
                 return;
+            }
 
             bool visible =
-                ShowClearButton &&
-                ClearButtonVisibility == Visibility.Visible &&
-                !IsReadOnly &&
-                IsEnabled &&
-                !string.IsNullOrEmpty(Text);
+                this.ShowClearButton &&
+                this.ClearButtonVisibility == Visibility.Visible &&
+                !this.IsReadOnly &&
+                this.IsEnabled &&
+                !string.IsNullOrEmpty(this.Text);
 
-            _clearButton.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            this._clearButton.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         }
 
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
@@ -489,9 +491,9 @@
         {
             base.OnGotKeyboardFocus(e);
 
-            if (SelectAllOnFocus)
+            if (this.SelectAllOnFocus)
             {
-                Dispatcher.BeginInvoke(new Action(SelectAll), System.Windows.Threading.DispatcherPriority.Input);
+                this.Dispatcher.BeginInvoke(new Action(this.SelectAll), System.Windows.Threading.DispatcherPriority.Input);
             }
         }
 
@@ -501,9 +503,9 @@
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (e.Key == Key.Escape && ShowClearButton && !string.IsNullOrEmpty(Text) && !IsReadOnly)
+            if (e.Key == Key.Escape && this.ShowClearButton && !string.IsNullOrEmpty(this.Text) && !this.IsReadOnly)
             {
-                Clear();
+                this.Clear();
                 e.Handled = true;
                 return;
             }
@@ -515,31 +517,56 @@
 
         #region NumericInput
 
-        private void WindowNumberBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        private void WindowNumberBox_PreviewTextInput(
+            object sender,
+            TextCompositionEventArgs e)
         {
-            if (IsReadOnly)
+            if (IsReadOnly || !IsEnabled)
             {
+                e.Handled = true;
                 return;
             }
 
-            string newText = GetTextAfterInput(e.Text);
+            string currentText = Text ?? string.Empty;
 
+            // Auswahlpositionen auf gültige Grenzen begrenzen
+            int selectionStart = Math.Clamp(SelectionStart, 0, currentText.Length);
+
+            int selectionLength = Math.Clamp(SelectionLength, 0, currentText.Length - selectionStart);
+
+            // Text ohne aktuelle Auswahl erzeugen
+            string newText = currentText.Remove(selectionStart, selectionLength);
+
+            // Neue Eingabe an der Cursorposition einfügen
+            newText = newText.Insert(selectionStart, e.Text);
+
+            // Eingabe validieren
             e.Handled = !IsValidInput(newText);
         }
 
+
         private string GetTextAfterInput(string input)
         {
-            string current = Text ?? string.Empty;
+            string currentText = Text ?? string.Empty;
 
-            return current
-                .Remove(SelectionStart, SelectionLength)
-                .Insert(SelectionStart, input);
+            // Auswahlpositionen begrenzen
+            int selectionStart = Math.Clamp(SelectionStart, 0, currentText.Length);
+
+            int selectionLength = Math.Clamp(SelectionLength, 0, currentText.Length - selectionStart);
+
+            // Ausgewählten Bereich entfernen
+            string newText = currentText.Remove(selectionStart, selectionLength);
+
+            // Eingabe an Cursorposition einfügen
+            return newText.Insert(selectionStart, input);
         }
 
         private bool IsValidInput(string text)
         {
             if (string.IsNullOrEmpty(text))
+            {
                 return true;
+            }
 
             var nfi = CultureInfo.CurrentCulture.NumberFormat;
 
@@ -547,34 +574,38 @@
             string negativeSign = nfi.NegativeSign;
 
             if (text == negativeSign)
+            {
                 return true;
+            }
 
             if (text.StartsWith(negativeSign))
                 text = text.Substring(negativeSign.Length);
 
             if (text.Contains(negativeSign))
+            {
                 return false;
+            }
 
             if (NumberType == WindowNumberBoxType.Integer)
+            {
                 return IsDigitsOnly(text);
+            }
 
             int separatorIndex = text.IndexOf(decimalSeparator);
 
             if (separatorIndex >= 0)
             {
-                if (text.IndexOf(
-                    decimalSeparator,
-                    separatorIndex + decimalSeparator.Length) >= 0)
+                if (text.IndexOf(decimalSeparator, separatorIndex + decimalSeparator.Length) >= 0)
                 {
                     return false;
                 }
 
-                string fractionalPart =
-                    text.Substring(
-                        separatorIndex + decimalSeparator.Length);
+                string fractionalPart = text.Substring(separatorIndex + decimalSeparator.Length);
 
                 if (fractionalPart.Length > DecimalPlaces)
+                {
                     return false;
+                }
             }
 
             string normalized =
@@ -594,25 +625,23 @@
             return true;
         }
 
-        private void OnPaste(
-            object sender,
-            DataObjectPastingEventArgs e)
+
+        private void OnPaste(object sender, DataObjectPastingEventArgs e)
         {
-            if (IsReadOnly ||
-                !e.DataObject.GetDataPresent(DataFormats.Text))
+            if (IsReadOnly || !e.DataObject.GetDataPresent(DataFormats.Text))
             {
                 e.CancelCommand();
                 return;
             }
 
-            string pastedText =
-                e.DataObject.GetData(DataFormats.Text)?.ToString()
-                ?? string.Empty;
+            string pastedText = e.DataObject.GetData(DataFormats.Text)?.ToString() ?? string.Empty;
 
             string newText = GetTextAfterInput(pastedText);
 
             if (!IsValidInput(newText))
+            {
                 e.CancelCommand();
+            }
         }
 
         #endregion
@@ -623,7 +652,7 @@
         {
             NumberStyles styles = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
 
-            if (NumberType == WindowNumberBoxType.Integer)
+            if (this.NumberType == WindowNumberBoxType.Integer)
             {
                 styles = NumberStyles.AllowLeadingSign;
             }
@@ -633,48 +662,48 @@
 
         private void UpdateTextFromValue()
         {
-            if (_updatingValue || IsKeyboardFocused)
+            if (this._updatingValue || this.IsKeyboardFocused)
+            {
                 return;
+            }
 
-            _updatingText = true;
+            this._updatingText = true;
 
             try
             {
-                if (Value == null)
+                if (this.Value == null)
                 {
-                    Text = string.Empty;
+                    this.Text = string.Empty;
                     return;
                 }
 
-                Text = Value.Value.ToString(
-                    GetEffectiveFormat(),
-                    CultureInfo.CurrentCulture);
+                this.Text = this.Value.Value.ToString(this.GetEffectiveFormat(), CultureInfo.CurrentCulture);
             }
             finally
             {
-                _updatingText = false;
+                this._updatingText = false;
             }
         }
 
         private string GetEffectiveFormat()
         {
-            if (!string.IsNullOrWhiteSpace(FormatString))
-                return FormatString;
+            if (!string.IsNullOrWhiteSpace(this.FormatString))
+            {
+                return this.FormatString;
+            }
 
             return NumberType switch
             {
                 WindowNumberBoxType.Integer => "N0",
-                WindowNumberBoxType.Decimal => "N" + DecimalPlaces,
-                WindowNumberBoxType.Currency => "N" + DecimalPlaces,
-                _ => "N" + DecimalPlaces
+                WindowNumberBoxType.Decimal => "N" + this.DecimalPlaces,
+                WindowNumberBoxType.Currency => "N" + this.DecimalPlaces,
+                _ => "N" + this.DecimalPlaces
             };
         }
 
-        private void WindowNumberBox_LostFocus(
-            object sender,
-            RoutedEventArgs e)
+        private void WindowNumberBox_LostFocus(object sender, RoutedEventArgs e)
         {
-            UpdateTextFromValue();
+            this.UpdateTextFromValue();
         }
 
         #endregion

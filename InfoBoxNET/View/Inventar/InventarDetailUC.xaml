@@ -180,19 +180,18 @@
             Text="{Binding Path=CurrentRow.KaufBetrag, UpdateSourceTrigger=PropertyChanged}"
             ToolTip="Ursprünglicher Kaufbetrag eingeben" />
 
-        <UI:WindowAutoCompleteTextBox
+        <UI:IconListTextBox
             Grid.Row="8"
             Grid.Column="0"
-            Height="30"
+            Height="33"
             Margin="0,5,0,0"
-            VerticalAlignment="Top"
-            HighlightBrush="#CDE4FF"
+            AllowPartialMatch="True"
+            CaseSensitive="False"
+            ClearButtonVisible="True"
             Icon="{StaticResource ResourceKey=TagIcon}"
-            KeyboardNavigation.IsTabStop="True"
-            KeyboardNavigation.TabIndex="9"
-            ObservableSuggestions="{Binding Path=SchlagworteSource}"
-            Placeholder="Schlagworte"
-            SuggestionMaxHeight="200"
+            ItemsSource="{Binding Path=SchlagworteSource}"
+            Placeholder="Schlagworte eingeben ..."
+            Separator=";"
             Text="{Binding Path=CurrentRow.Schlagworte, UpdateSourceTrigger=PropertyChanged}" />
 
         <StackPanel

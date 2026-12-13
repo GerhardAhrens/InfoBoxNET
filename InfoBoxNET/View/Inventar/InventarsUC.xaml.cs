@@ -153,7 +153,22 @@ namespace InfoBoxNET.View
                 bool isTabFound = InventarsTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == inventarTab.Header.ToString());
                 if (isTabFound == false)
                 {
-                    inventarTab.Content = new InventarDetailUC(null, DataRowAction.Add);
+                    Inventars newInventar = new Inventars()
+                    {
+                        Id = ID.NewID().ToGuid(),
+                        Title = string.Empty,
+                        KaufBetrag = 0,
+                        GekauftAm = DateTime.Now,
+                        InventarTyp = 0,
+                        VerkauftTyp = 0,
+                        Schlagworte = string.Empty,
+                        Description = string.Empty,
+                        InventarInfo = string.Empty,
+
+                    };
+
+                    inventarTab.Content = new InventarDetailUC(newInventar, DataRowAction.Add);
+
                     this.InventarsTabControl.Items.Add(inventarTab);
 
                     if (App.EventAgg.IsSubscription<StatusEvent>() == true)
@@ -166,11 +181,41 @@ namespace InfoBoxNET.View
             }
         }
 
-        private void OnDeleteEntry(object commandParam)
+        private async void OnDeleteEntry(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.DeleteEntry)
             {
+                string titel = this.CurrentSelectedItem["Title"].ToString();
+                MessageBoxResult result = Message.Question("Eintrag löschen", $"Wollen Sie den Eintrag '{titel}' löschen?");
+                if (result == MessageBoxResult.Yes)
+                {
+                    // Implement the deletion logic here
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
 
+                        Dictionary<string, object> parameterCollection = new();
+                        parameterCollection.Add("@key_Id", this.CurrentSelectedItem["Id"].ToString());
+                        int countDelete = ds.Connection.RecordSet<int>("SELECT COUNT(*) FROM TAB_Inventar WHERE Id=@key_Id", parameterCollection).Get().Result;
+                        if (countDelete == 1)
+                        {
+                            int rowsAffected = ds.DeleteRows(this.CurrentSelectedItem.ToModel<Inventars>(),$"[Id] = '{this.CurrentSelectedItem["Id"]}'");
+                            if (rowsAffected > 0)
+                            {
+                                this.LoadDataHandler();
+
+                                if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                                {
+                                    await App.EventAgg.PublishAsync(new StatusEvent($"Eintrag '{titel}' gelöscht. Bereit: {this.RowCount} Einträge"));
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -345,8 +390,31 @@ namespace InfoBoxNET.View
                     }
                     else if (rowAction == DataRowAction.Add)
                     {
+                        string titel = rowView.Title;
+                        MessageBoxResult result = this.Message.CancelQuestion("Neuer Eintrag speichern", $"Soll der neue Eintrag [{titel}] gespeichert werden. Der Tab wird danach geschlossen.");
+                        if (result == MessageBoxResult.Yes)
+                        {
+                            ID rowId = rowView.Id;
+                            /* Neuer Eintrag speichern */
+                            using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                            {
+                                if (ds.InsertRow<Inventars>(rowView) == true)
+                                {
+                                    this.RowPosition = -99;
+                                }
 
+                                if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                                {
+                                    await App.EventAgg.PublishAsync(new StatusEvent($"Eintrag '{titel}' neu erstellt. Bereit: {this.RowCount} Einträge"));
+                                }
+                            }
 
+                            this.InventarsTabControl.Items.Remove(tabItem);
+                        }
+                        else if (result == MessageBoxResult.Cancel)
+                        {
+                            this.InventarsTabControl.Items.Remove(tabItem);
+                        }
                     }
 
                     this.InventarsTabControl.Items.Remove(tabItem);

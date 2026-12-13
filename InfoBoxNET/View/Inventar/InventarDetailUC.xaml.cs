@@ -47,9 +47,9 @@
             set => base.SetValue(value);
         }
 
-        public ObservableCollection<string> SchlagworteSource
+        public IEnumerable<string> SchlagworteSource
         {
-            get => base.GetValue<ObservableCollection<string>>();
+            get => base.GetValue<IEnumerable<string>>();
             set => base.SetValue(value);
         }
 
@@ -115,7 +115,29 @@
                 }
                 else if (this.CurrentRow != null && this.RowAction == DataRowAction.Add)
                 {
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
 
+                        this.InventarTypSource = ds.Connection.RecordSet<List<InventarTyp>>(ds.SelectRows<InventarTyp>()).Get().Result;
+                        this.SelectedInventarTyp = this.CurrentRow.InventarTyp;
+
+                        this.VerkaeuferTypSource = ds.Connection.RecordSet<List<VerkaeuferTyp>>(ds.SelectRows<VerkaeuferTyp>()).Get().Result;
+                        this.SelectedVerkaeuferTyp = this.CurrentRow.VerkauftTyp;
+
+                        var schlagwoerterAll = ds.Connection.RecordSet<List<Schlagwoerter>>(ds.SelectRows<Schlagwoerter>()).Get().Result;
+                        if (schlagwoerterAll != null && schlagwoerterAll.Count() > 0)
+                        {
+                            this.SchlagworteSource = schlagwoerterAll
+                                .Select(s => s.Title)
+                                .OrderBy(o => o)
+                                .DistinctBy(d => d).ToObservableCollection();
+                        }
+                    }
                 }
             }
             catch (Exception ex)

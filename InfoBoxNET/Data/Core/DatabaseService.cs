@@ -639,8 +639,7 @@ namespace System.Data.SQLite
                 sqliteConnection.Open();
                 this.IsOpen = true;
 
-                using (SQLiteCommand command =
-                       sqliteConnection.CreateCommand())
+                using (SQLiteCommand command = sqliteConnection.CreateCommand())
                 {
                     List<string> whereClauses = new List<string>();
 
@@ -663,6 +662,54 @@ namespace System.Data.SQLite
                     // Anzahl der gelöschten Datensätze zurückgeben
                     return command.ExecuteNonQuery();
                 }
+            }
+        }
+
+        public int DeleteRows<T>(T dataObject, string whereClauses)
+        {
+            if (dataObject == null)
+            {
+                throw new ArgumentNullException(nameof(dataObject));
+            }
+
+            if (!File.Exists(this.FullName))
+            {
+                return 0;
+            }
+
+            Type type = dataObject.GetType();
+
+            try
+            {
+                // Tabellenname aus dem DataTable-Attribut ermitteln
+                DataTableAttribute tableAttribute = type.GetCustomAttribute<DataTableAttribute>();
+
+                if (tableAttribute == null)
+                {
+                    throw new InvalidOperationException($"Die Klasse {type.Name} besitzt kein DataTable-Attribut.");
+                }
+
+                string tableName = tableAttribute.TableName;
+
+                using (SQLiteConnection sqliteConnection = new SQLiteConnection(this.SqlConnectionString))
+                {
+                    sqliteConnection.Open();
+                    this.IsOpen = true;
+
+                    using (SQLiteCommand command = sqliteConnection.CreateCommand())
+                    {
+                        // DELETE-Anweisung erstellen
+                        command.CommandText = $"DELETE FROM [{tableName}] WHERE {string.Join(" AND ", whereClauses)}";
+
+                        // Anzahl der gelöschten Datensätze zurückgeben
+                        return command.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorText = $"Fehler beim Löschen der Datensätze in der Tabelle: {ex.Message}";
+                throw;
             }
         }
 

@@ -19,6 +19,8 @@ namespace System.Windows
     using System.Collections.Generic;
     using System.Globalization;
 
+    using InfoBoxNET.Core;
+
     public sealed class ID : ObjectValueBase
     {
         public ID(int id)
@@ -37,6 +39,11 @@ namespace System.Windows
         public Guid ValueGuid { get; }
 
         public IDStatus Status { get; private set; }
+
+        public static ID NewID()
+        {
+             return new ID(Guid.CreateVersion7()) { Status = IDStatus.New };
+        }
 
         protected override IEnumerable<object> GetEqualityComponents()
         {

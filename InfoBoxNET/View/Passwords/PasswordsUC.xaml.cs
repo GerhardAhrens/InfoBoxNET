@@ -338,7 +338,7 @@ namespace InfoBoxNET.View
             if (commandParam is CommandButtons button && button == CommandButtons.DeleteEntry)
             {
                 string titel = this.CurrentSelectedItem.Title;
-                MessageBoxResult result = MessageBox.Show($"Wollen Sie den Eintrag '{titel}' löschen?", "Eintrag löschen", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                MessageBoxResult result = Message.Question($"Wollen Sie den Eintrag '{titel}' löschen?", "Eintrag löschen");
                 if (result == MessageBoxResult.Yes)
                 {
                     using (DatabaseService ds = new DatabaseService(App.DatabasePath))

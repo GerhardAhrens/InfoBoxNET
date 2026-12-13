@@ -411,4 +411,163 @@
         </Setter>
     </Style>
 
+    <Style TargetType="{x:Type UI:IconListTextBox}">
+
+        <Setter Property="Height" Value="42" />
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+        <Setter Property="BorderBrush" Value="#C8C8C8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type UI:IconListTextBox}">
+
+                    <Grid>
+
+                        <!--  Hauptbereich  -->
+                        <Border
+                            x:Name="MainBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="7">
+
+                            <Grid ColumnDefinitions="45,8,*,36">
+
+                                <!--  Icon  -->
+                                <Image
+                                    Grid.Column="0"
+                                    Width="23"
+                                    Height="23"
+                                    Margin="5,0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Source="{TemplateBinding Icon}"
+                                    Stretch="Uniform" />
+
+                                <Border
+                                    x:Name="Separator"
+                                    Grid.Column="1"
+                                    Width="1"
+                                    Margin="2,2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Stretch"
+                                    Background="#D1D1D1" />
+
+                                <!--  Texteingabe  -->
+                                <Grid Grid.Column="2">
+
+                                    <TextBox
+                                        x:Name="PART_Editor"
+                                        Padding="0"
+                                        VerticalContentAlignment="Center"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        CaretBrush="{TemplateBinding Foreground}"
+                                        FontSize="{TemplateBinding FontSize}"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        HorizontalScrollBarVisibility="Hidden"
+                                        SelectionBrush="#8062A9F4"
+                                        VerticalScrollBarVisibility="Hidden" />
+
+                                    <!--  Placeholder  -->
+                                    <TextBlock
+                                        x:Name="PlaceholderText"
+                                        VerticalAlignment="Center"
+                                        Foreground="#888888"
+                                        IsHitTestVisible="False"
+                                        Text="{TemplateBinding Placeholder}"
+                                        Visibility="Collapsed" />
+
+                                </Grid>
+
+                                <!--  Clear  -->
+                                <Button
+                                    x:Name="PART_ClearButton"
+                                    Grid.Column="3"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="0,0,3,0"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Content="X"
+                                    Cursor="Hand"
+                                    FontSize="17"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    ToolTip="Inhalt löschen"
+                                    Visibility="Collapsed" />
+
+                            </Grid>
+
+                        </Border>
+
+                        <!--  Autocomplete Popup  -->
+
+                        <Popup
+                            x:Name="PART_Popup"
+                            AllowsTransparency="True"
+                            Focusable="False"
+                            IsOpen="False"
+                            Placement="Bottom"
+                            PlacementTarget="{Binding ElementName=PART_Editor}"
+                            PopupAnimation="Fade"
+                            StaysOpen="True">
+
+                            <Border
+                                MinWidth="{Binding ActualWidth, ElementName=PART_Editor}"
+                                Padding="4"
+                                Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                                BorderBrush="#D0D0D0"
+                                BorderThickness="1"
+                                CornerRadius="7">
+
+                                <ListBox
+                                    x:Name="PART_Suggestions"
+                                    MaxHeight="220"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Focusable="False"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto" />
+
+                            </Border>
+                        </Popup>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+
+                        <!--  Hover  -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="#888888" />
+                        </Trigger>
+
+                        <!--  Fokus  -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="#0078D4" />
+                            <Setter TargetName="MainBorder" Property="BorderThickness" Value="2" />
+                        </Trigger>
+
+                        <!--  Clear Button  -->
+                        <Trigger Property="ClearButtonVisible" Value="True">
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!--  Placeholder  -->
+                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                            <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>
