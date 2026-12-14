@@ -114,11 +114,11 @@
         private void ImageContextMenu_Opening(object sender, RoutedEventArgs e)
         {
             if (sender is not ContextMenu menu)
+            {
                 return;
+            }
 
-            bool hasImage =
-                ImageBytes != null && ImageBytes.Length > 0;
-
+            bool hasImage = ImageBytes != null && ImageBytes.Length > 0;
             bool hasSymbol = Symbol != null;
 
             // Entfernen

@@ -204,6 +204,7 @@
                 Width="300"
                 Height="300"
                 VerticalAlignment="Top"
+                ContextMenu="{x:Null}"
                 ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}" />
 
             <UI:SplitButton

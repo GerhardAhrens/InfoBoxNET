@@ -361,6 +361,7 @@ namespace InfoBoxNET.View
                         IEnumerable<PropertyDifference> areEqual = PropertyComparer.Compare(rowView, inventarOriginal);
                         if (areEqual.Any() == true)
                         {
+                            IEnumerable<Attachment> attachments = ((InventarDetailUC)tabItem.Content).Attachments;
                             string titel = rowView.Title;
                             MessageBoxResult result = this.Message.CancelQuestion("Änderungen speichern", $"Die Änderungen am Eintrag [{titel}] wurden noch nicht gespeichert. Wollen Sie die Änderungen speichern oder verwerfen. Der Tab wird danach geschlossen.");
                             if (result == MessageBoxResult.Yes)
@@ -372,6 +373,10 @@ namespace InfoBoxNET.View
                                     if (ds.UpdateRow<Inventars>(rowView) == true)
                                     {
                                         /* Eventuell vorhandene Bilder speichern */
+                                        foreach (Attachment item in attachments)
+                                        {
+
+                                        }
 
                                         if (App.EventAgg.IsSubscription<StatusEvent>() == true)
                                         {

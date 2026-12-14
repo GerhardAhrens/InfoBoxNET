@@ -17,6 +17,7 @@ namespace InfoBoxNET.Model
 {
     using System;
     using System.ComponentModel;
+    using System.Data;
     using System.Data.SQLite;
     using System.Text.Json.Serialization;
 
@@ -50,6 +51,12 @@ namespace InfoBoxNET.Model
         [JsonIgnore]
         [TableColumn(SQLiteDataType.BLOB)]
         public byte[] Content { get; set; }
+
+        [TableColumn(SQLiteDataType.VarChar,20)]
+        public string ContentTyp { get; set; }
+
+        [JsonIgnore]
+        public string RowAction { get; set; }
 
         [TableColumn(SQLiteDataType.VarChar,100)]
         public string Filename { get; set; }
