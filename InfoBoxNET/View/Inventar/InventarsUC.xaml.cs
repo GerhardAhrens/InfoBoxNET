@@ -340,6 +340,7 @@ namespace InfoBoxNET.View
             {
                 if (tabItem.Name != "")
                 {
+                    Inventars inventarOriginal = this.CurrentSelectedItem.ToModel<Inventars>();
                     Inventars rowView = ((InventarDetailUC)tabItem.Content).CurrentRow;
                     DataRowAction rowAction = ((InventarDetailUC)tabItem.Content).RowAction;
 
@@ -357,7 +358,6 @@ namespace InfoBoxNET.View
 
                     if (rowAction == DataRowAction.Change)
                     {
-                        Inventars inventarOriginal = this.CurrentSelectedItem.ToModel<Inventars>();
                         IEnumerable<PropertyDifference> areEqual = PropertyComparer.Compare(rowView, inventarOriginal);
                         if (areEqual.Any() == true)
                         {
@@ -375,7 +375,14 @@ namespace InfoBoxNET.View
                                         /* Eventuell vorhandene Bilder speichern */
                                         foreach (Attachment item in attachments)
                                         {
-
+                                            if (item.RowAction == "Add")
+                                            {
+                                                ds.InsertRow<Attachment>(item);
+                                            }
+                                            else if (item.RowAction == "Delete")
+                                            {
+                                                ds.DeleteRows<Attachment>(item, $"[Id] = '{item.Id}' AND [ContentTyp] = 'IMAGE' AND [ObjectName] = '{item.ObjectName}'");
+                                            }
                                         }
 
                                         if (App.EventAgg.IsSubscription<StatusEvent>() == true)

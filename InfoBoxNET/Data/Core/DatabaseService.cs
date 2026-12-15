@@ -699,7 +699,9 @@ namespace System.Data.SQLite
                     using (SQLiteCommand command = sqliteConnection.CreateCommand())
                     {
                         // DELETE-Anweisung erstellen
-                        command.CommandText = $"DELETE FROM [{tableName}] WHERE {string.Join(" AND ", whereClauses)}";
+                        command.CommandText = $"DELETE FROM [{tableName}] WHERE {whereClauses}";
+
+                        string sql = command.Dump().ToSql();
 
                         // Anzahl der gelöschten Datensätze zurückgeben
                         return command.ExecuteNonQuery();

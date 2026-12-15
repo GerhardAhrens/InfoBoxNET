@@ -27,7 +27,8 @@
         Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
         BorderBrush="#FFD5D5D5"
         BorderThickness="1"
-        CornerRadius="10"
+        CornerRadius="4"
+        MouseLeftButtonDown="MainBorder_MouseLeftButtonDown"
         SnapsToDevicePixels="True">
 
         <Border.ContextMenu>

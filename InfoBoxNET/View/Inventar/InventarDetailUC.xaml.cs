@@ -3,17 +3,18 @@
     using System.Collections.ObjectModel;
     using System.Data;
     using System.Data.SQLite;
+    using System.IO;
     using System.Windows;
     using System.Windows.Controls;
     using System.Windows.Markup;
     using System.Windows.Media;
     using System.Windows.Media.Imaging;
 
-    using Microsoft.Win32;
-
     using InfoBoxNET.Core;
+    using InfoBoxNET.Core.Types;
     using InfoBoxNET.Model;
-    using System.IO;
+
+    using Microsoft.Win32;
 
     /// <summary>
     /// Interaktionslogik für InventarDetailUC.xaml
@@ -26,6 +27,7 @@
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
             this.ShowInventarCommand = new CommandBase(commandParam => this.OnShowInventar(commandParam), () => true);
             this.ShowPaymentCommand = new CommandBase(commandParam => this.OnShowPayment(commandParam), () => true);
+            this.DoubleClickCommand = new CommandBase(commandParam => this.OnDoubleClick(commandParam), () => true);
 
 
             this.CurrentRow = rowView;
@@ -38,6 +40,7 @@
         #region Properties
         public CommandBase ShowInventarCommand { get; private set; }
         public CommandBase ShowPaymentCommand { get; private set; }
+        public CommandBase DoubleClickCommand { get; private set; }
 
         public IEnumerable<InventarTyp> InventarTypSource
         {
@@ -92,6 +95,7 @@
         public ObservableCollection<SplitButtonItem> AddButtonInventar { get; } = new();
         public ObservableCollection<SplitButtonItem> AddButtonPayment { get; } = new();
 
+        private MessageBase Message { get; } = new MessageBase();
 
         private void ChangeValue(int arg1, string arg2)
         {
@@ -170,6 +174,8 @@
                             {
                                 this.Attachments = new List<Attachment>();
                             }
+
+                            this.Photo = this.PhotoInventar;
                             this.CurrentRow.Photo = this.PhotoInventar;
                             this.Attachments.Add(photo);
                         }
@@ -303,7 +309,28 @@
             }
             else if (commandParam.ToString() == "DEL_PAY")
             {
+                InfoBoxNET.Model.Attachment photo = new()
+                {
+                    Id = Guid.CreateVersion7(),
+                    Filename = string.Empty,
+                    FileExtension = string.Empty,
+                    FileDateTime = DateTime.Now,
+                    FileSize = 0,
+                    Content = null,
+                    ContentTyp = "PAYMENT",
+                    ObjectId = this.CurrentRow.Id,
+                    ObjectName = nameof(Inventars),
+                    RowAction = DataRowAction.Delete.ToString(),
+                };
 
+                if (this.Attachments == null)
+                {
+                    this.Attachments = new List<Attachment>();
+                }
+
+                this.Attachments.Add(photo);
+                this.PhotoPayment = null;
+                this.Photo = null;
             }
         }
 
@@ -373,12 +400,51 @@
             }
             else if (commandParam.ToString() == "DEL_PIC")
             {
+                if (this.Attachments == null)
+                {
+                    this.Attachments = new List<Attachment>();
+                }
 
+                Attachment att = this.Attachments.Find(f => f.ContentTyp == "IMAGE");
+                this.Attachments.Remove(att);
+                att.RowAction = DataRowAction.Delete.ToString();
+                this.Attachments.Add(att);
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    foreach (Attachment item in this.Attachments)
+                    {
+                        if (item.RowAction == "Delete")
+                        {
+                            ds.DeleteRows<Attachment>(item, $"upper(ObjectId) = '{item.ObjectId.ToString().ToUpper()}' AND [ContentTyp] = 'IMAGE' AND [ObjectName] = '{item.ObjectName}'");
+                        }
+                    }
+                }
+
+                this.PhotoInventar = null;
+                this.Photo = null;
+                this.CurrentRow.Photo = null;
+            }
+        }
+
+        private void OnDoubleClick(object commandParam)
+        {
+            if (commandParam != null && commandParam is byte[] imageBytes && imageBytes.Length > 0)
+            {
+                ContentType type = ContentTypeDetector.Detect(imageBytes);
+                Message.Hinweis("Bild anzeigen", $"Bildtyp: {type.GetMimeType()}\n\nBildgröße: {imageBytes.Length} Bytes");
             }
         }
 
         #endregion Command Events
 
+        #region Helper Methoden
         private BitmapImage LoadBitmap(byte[] data)
         {
             using var stream = new MemoryStream(data);
@@ -547,5 +613,7 @@
 
             return iconText;
         }
+        #endregion Helper Methoden
+
     }
 }

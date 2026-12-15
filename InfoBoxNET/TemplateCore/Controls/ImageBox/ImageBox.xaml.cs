@@ -5,11 +5,70 @@
     using System.Windows;
     using System.Windows.Media;
     using System.Windows.Media.Imaging;
+    using System.Windows.Input;
 
     using Microsoft.Win32;
 
     public partial class ImageBox : UserControl
     {
+        #region DoubleClick Command
+
+        public static readonly DependencyProperty DoubleClickCommandProperty =
+            DependencyProperty.Register(
+                nameof(DoubleClickCommand),
+                typeof(ICommand),
+                typeof(ImageBox),
+                new PropertyMetadata(null));
+
+        public ICommand DoubleClickCommand
+        {
+            get => (ICommand)GetValue(DoubleClickCommandProperty);
+            set => SetValue(DoubleClickCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty DoubleClickCommandParameterProperty =
+            DependencyProperty.Register(
+                nameof(DoubleClickCommandParameter),
+                typeof(object),
+                typeof(ImageBox),
+                new PropertyMetadata(null));
+
+        public object DoubleClickCommandParameter
+        {
+            get => GetValue(DoubleClickCommandParameterProperty);
+            set => SetValue(DoubleClickCommandParameterProperty, value);
+        }
+
+        private void MainBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount != 2)
+            {
+                return;
+            }
+
+            // Nur echte Bilder erlauben, keine Symbole
+            if (ImageBytes == null || ImageBytes.Length == 0)
+            {
+                return;
+            }
+
+            if (DoubleClickCommand == null)
+            {
+                return;
+            }
+
+            // Bilddaten als CommandParameter übergeben
+            object parameter = DoubleClickCommandParameter ?? ImageBytes;
+
+            if (DoubleClickCommand.CanExecute(parameter))
+            {
+                DoubleClickCommand.Execute(parameter);
+                e.Handled = true;
+            }
+        }
+
+        #endregion DoubleClick Command
+
         #region Dependency Properties
 
         public static readonly DependencyProperty ImageBytesProperty =
