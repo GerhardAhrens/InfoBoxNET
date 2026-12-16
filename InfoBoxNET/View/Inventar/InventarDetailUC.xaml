@@ -206,7 +206,8 @@
                 VerticalAlignment="Top"
                 ContextMenu="{x:Null}"
                 DoubleClickCommand="{Binding Path=DoubleClickCommand}"
-                ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}" />
+                ImageBytes="{Binding Path=Photo, UpdateSourceTrigger=PropertyChanged}"
+                Symbol="{Binding Path=DrawingSymbol}" />
 
             <UI:SplitButton
                 Width="270"

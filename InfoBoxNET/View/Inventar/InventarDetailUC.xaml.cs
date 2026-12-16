@@ -78,6 +78,12 @@
             set => base.SetValue(value);
         }
 
+        public DrawingImage DrawingSymbol
+        {
+            get => base.GetValue<DrawingImage>();
+            set => base.SetValue(value);
+        }
+
         private byte[] PhotoInventar { get; set; }
         private byte[] PhotoPayment { get; set; }
 
@@ -183,27 +189,37 @@
                         this.PhotoPayment = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' AND ContentTyp = 'PAYMENT'").Get().Result;
                         if (this.PhotoPayment != null && this.PhotoPayment.Length > 0)
                         {
-                            InfoBoxNET.Model.Attachment photo = new()
+                            ContentType contentType = ContentTypeDetector.Detect(this.PhotoPayment);
+                            if (contentType == ContentType.Png || contentType == ContentType.Jpeg)
                             {
-                                Id = Guid.CreateVersion7(),
-                                Filename = "Select",
-                                FileExtension = "Raw",
-                                FileDateTime = DateTime.Now,
-                                FileSize = this.PhotoPayment.Length,
-                                Content = this.PhotoPayment,
-                                ContentTyp = "PAYMENT",
-                                ObjectId = this.CurrentRow.Id,
-                                ObjectName = nameof(Inventars),
-                                RowAction = DataRowAction.Nothing.ToString(),
-                            };
+                                InfoBoxNET.Model.Attachment photo = new()
+                                {
+                                    Id = Guid.CreateVersion7(),
+                                    Filename = "Select",
+                                    FileExtension = "Raw",
+                                    FileDateTime = DateTime.Now,
+                                    FileSize = this.PhotoPayment.Length,
+                                    Content = this.PhotoPayment,
+                                    ContentTyp = "PAYMENT",
+                                    ObjectId = this.CurrentRow.Id,
+                                    ObjectName = nameof(Inventars),
+                                    RowAction = DataRowAction.Nothing.ToString(),
+                                };
 
-                            if (this.Attachments == null)
-                            {
-                                this.Attachments = new List<Attachment>();
+                                if (this.Attachments == null)
+                                {
+                                    this.Attachments = new List<Attachment>();
+                                }
+
+                                this.CurrentRow.Photo = this.PhotoPayment;
+                                this.Attachments.Add(photo);
                             }
-
-                            this.CurrentRow.Photo = this.PhotoPayment;
-                            this.Attachments.Add(photo);
+                            else
+                            {
+                                this.PhotoPayment = null;
+                                this.Photo = null;
+                                this.DrawingSymbol = this.CreateDrawingImageFromString("PAYADD");
+                            }
                         }
                     }
                 }
