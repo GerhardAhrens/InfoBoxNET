@@ -309,29 +309,38 @@
             }
             else if (commandParam.ToString() == "DEL_PAY")
             {
-                InfoBoxNET.Model.Attachment photo = new()
-                {
-                    Id = Guid.CreateVersion7(),
-                    Filename = string.Empty,
-                    FileExtension = string.Empty,
-                    FileDateTime = DateTime.Now,
-                    FileSize = 0,
-                    Content = null,
-                    ContentTyp = "PAYMENT",
-                    ObjectId = this.CurrentRow.Id,
-                    ObjectName = nameof(Inventars),
-                    RowAction = DataRowAction.Delete.ToString(),
-                };
-
                 if (this.Attachments == null)
                 {
                     this.Attachments = new List<Attachment>();
                 }
 
-                this.Attachments.Add(photo);
+                Attachment att = this.Attachments.Find(f => f.ContentTyp == "PAYMENT");
+                this.Attachments.Remove(att);
+                att.RowAction = DataRowAction.Delete.ToString();
+                this.Attachments.Add(att);
+
+                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                {
+                    ds.OpenConnection();
+                    if (ds.Connection == null)
+                    {
+                        return;
+                    }
+
+                    foreach (Attachment item in this.Attachments)
+                    {
+                        if (item.RowAction == "Delete")
+                        {
+                            ds.DeleteRows<Attachment>(item, $"upper(ObjectId) = '{item.ObjectId.ToString().ToUpper()}' AND [ContentTyp] = 'PAYMENT' AND [ObjectName] = '{item.ObjectName}'");
+                        }
+                    }
+                }
+
                 this.PhotoPayment = null;
                 this.Photo = null;
+                this.CurrentRow.Photo = null;
             }
+
         }
 
         private void OnShowInventar(object commandParam)
@@ -363,6 +372,29 @@
                 if (dialog.ShowDialog() != true)
                 {
                     return;
+                }
+
+                /* Erst das aktuelle Bild löschen, bevor das neue Bild übernommen wird */
+                if (this.Attachments == null)
+                {
+                    this.Attachments = new List<Attachment>();
+                }
+                else
+                {
+                    Attachment att = this.Attachments.Find(f => f.ContentTyp == "IMAGE");
+                    this.Attachments.Remove(att);
+                    att.RowAction = DataRowAction.Delete.ToString();
+
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
+
+                        ds.DeleteRows<Attachment>(att, $"upper(ObjectId) = '{att.ObjectId.ToString().ToUpper()}' AND [ContentTyp] = 'IMAGE' AND [ObjectName] = '{att.ObjectName}'");
+                    }
                 }
 
                 byte[] data = File.ReadAllBytes(dialog.FileName);

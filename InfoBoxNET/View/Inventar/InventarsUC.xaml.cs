@@ -366,7 +366,6 @@ namespace InfoBoxNET.View
                             MessageBoxResult result = this.Message.CancelQuestion("Änderungen speichern", $"Die Änderungen am Eintrag [{titel}] wurden noch nicht gespeichert. Wollen Sie die Änderungen speichern oder verwerfen. Der Tab wird danach geschlossen.");
                             if (result == MessageBoxResult.Yes)
                             {
-                                ID rowId = rowView.Id;
                                 /* Änderungen speichern */
                                 using (DatabaseService ds = new DatabaseService(App.DatabasePath))
                                 {
@@ -378,10 +377,6 @@ namespace InfoBoxNET.View
                                             if (item.RowAction == "Add")
                                             {
                                                 ds.InsertRow<Attachment>(item);
-                                            }
-                                            else if (item.RowAction == "Delete")
-                                            {
-                                                ds.DeleteRows<Attachment>(item, $"[Id] = '{item.Id}' AND [ContentTyp] = 'IMAGE' AND [ObjectName] = '{item.ObjectName}'");
                                             }
                                         }
 
@@ -397,6 +392,23 @@ namespace InfoBoxNET.View
                                 this.InventarsTabControl.Items.Remove(tabItem);
                             }
                         }
+                        else
+                        {
+                            IEnumerable<Attachment> attachments = ((InventarDetailUC)tabItem.Content).Attachments;
+                            if (attachments.Any() == true && (attachments.Any(a => a.RowAction == "Add") || attachments.Any(a => a.RowAction == "Update")))
+                            {
+                                using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                                {
+                                    foreach (Attachment item in attachments)
+                                    {
+                                        if (item.RowAction == "Add")
+                                        {
+                                            ds.InsertRow<Attachment>(item);
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
                         this.InventarsTabControl.Items.Remove(tabItem);
                     }
@@ -406,12 +418,25 @@ namespace InfoBoxNET.View
                         MessageBoxResult result = this.Message.CancelQuestion("Neuer Eintrag speichern", $"Soll der neue Eintrag [{titel}] gespeichert werden. Der Tab wird danach geschlossen.");
                         if (result == MessageBoxResult.Yes)
                         {
+                            IEnumerable<Attachment> attachments = ((InventarDetailUC)tabItem.Content).Attachments;
+
                             ID rowId = rowView.Id;
                             /* Neuer Eintrag speichern */
                             using (DatabaseService ds = new DatabaseService(App.DatabasePath))
                             {
                                 if (ds.InsertRow<Inventars>(rowView) == true)
                                 {
+                                    if (attachments.Any() == true && (attachments.Any(a => a.RowAction == "Add") || attachments.Any(a => a.RowAction == "Update")))
+                                    {
+                                        foreach (Attachment item in attachments)
+                                        {
+                                            if (item.RowAction == "Add")
+                                            {
+                                                ds.InsertRow<Attachment>(item);
+                                            }
+                                        }
+                                    }
+
                                     this.RowPosition = -99;
                                 }
 
