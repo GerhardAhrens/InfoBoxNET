@@ -574,7 +574,7 @@ namespace System.Data.SQLite
                     foreach (PropertyInfo property in primaryKeys)
                     {
                         string parameterName = "@key_" + property.Name;
-                        whereClauses.Add($"[{property.Name}] = {parameterName}");
+                        whereClauses.Add($"UPPER([{property.Name}]) = {parameterName}");
                         object value = property.GetValue(dataObject, null);
 
                         command.Parameters.AddWithValue(parameterName, GetSQLiteValue(value));
@@ -582,7 +582,7 @@ namespace System.Data.SQLite
 
                     command.CommandText = $"UPDATE [{tableName}] SET {string.Join(", ", setClauses)} WHERE {string.Join(" AND ", whereClauses)}";
 
-                    var aa = command.Dump().ToSql();
+                    /*var aa = command.Dump().ToSql();*/
 
                     int affectedRows = command.ExecuteNonQuery();
 

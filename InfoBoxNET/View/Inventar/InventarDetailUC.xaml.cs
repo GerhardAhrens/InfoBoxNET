@@ -162,9 +162,10 @@
                         this.PhotoInventar = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' AND ContentTyp = 'IMAGE'").Get().Result;
                         if (this.PhotoInventar != null && this.PhotoInventar.Length > 0)
                         {
+                            Guid photoId = ds.Connection.RecordSet<Guid>($"SELECT Id FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' AND ContentTyp = 'IMAGE'").Get().Result;
                             InfoBoxNET.Model.Attachment photo = new()
                             {
-                                Id = Guid.CreateVersion7(),
+                                Id = photoId,
                                 Filename = "Select",
                                 FileExtension = "Raw",
                                 FileDateTime = DateTime.Now,
@@ -387,6 +388,31 @@
 
                 if (dialog.ShowDialog() != true)
                 {
+                    return;
+                }
+
+
+                if (this.PhotoInventar != null && this.PhotoInventar.Length > 0)
+                {
+                    Attachment att = this.Attachments.Find(f => f.ContentTyp == "IMAGE");
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
+
+                        byte[] dataUpdate = File.ReadAllBytes(dialog.FileName);
+                        this.LoadBitmap(dataUpdate);
+
+                        att.Filename = Path.GetFileName(dialog.FileName);
+                        att.FileExtension = Path.GetExtension(dialog.FileName);
+                        att.Content = dataUpdate;
+                        att.RowAction = DataRowAction.Change.ToString();
+                        ds.UpdateRow<Attachment>(att);
+                    }
+
                     return;
                 }
 

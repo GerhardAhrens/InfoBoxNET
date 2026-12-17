@@ -183,6 +183,10 @@ namespace System.Data.SQLite
                 {
                     resultValue = GetScalar<T>(@this.Connection, @this.SQL, @this.ParameterCollection);
                 }
+                if (typeof(T).IsGenericType == false && typeof(T).IsPrimitive == false && typeof(T).Namespace == "System")
+                {
+                    resultValue = GetScalar<T>(@this.Connection, @this.SQL, @this.ParameterCollection);
+                }
                 else if (typeof(T) == typeof(byte[]) && typeof(T).IsGenericType == false && typeof(T).Namespace == "System")
                 {
                     resultValue = GetScalar<T>(@this.Connection, @this.SQL, @this.ParameterCollection);
@@ -268,7 +272,15 @@ namespace System.Data.SQLite
                     var result = cmd.ExecuteScalar();
                     if (result != DBNull.Value)
                     {
-                        getAs = result == null ? default(T) : (T)Convert.ChangeType(result, typeof(T), CultureInfo.CurrentCulture);
+                        if (typeof(T) == typeof(Guid))
+                        {
+                            Guid guidValue = new Guid(result.ToString());
+                            getAs = (T)Convert.ChangeType(guidValue, typeof(T), CultureInfo.CurrentCulture);
+                        }
+                        else
+                        {
+                            getAs = result == null ? default(T) : (T)Convert.ChangeType(result, typeof(T), CultureInfo.CurrentCulture);
+                        }
                     }
                     else
                     {
@@ -1237,6 +1249,10 @@ namespace System.Data.SQLite
                 result = true;
             }
             else if (type.Name == typeof(string).Name)
+            {
+                result = true;
+            }
+            else if (type.Name == typeof(Guid).Name)
             {
                 result = true;
             }
