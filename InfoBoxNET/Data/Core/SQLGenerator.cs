@@ -168,7 +168,7 @@ namespace System.Data.SQLite
                         }
 
                         sb.Remove(sb.ToString().Trim().Length - 1, 1);
-                        sb.Append(");").Append('\n');
+                        sb.Append(" COLLATE NOCASE);").Append('\n');
                     }
                 }
             }

@@ -115,7 +115,8 @@
                     Height="30"
                     Margin="0,0,5,0"
                     VerticalAlignment="Center"
-                    Icon="{StaticResource ResourceKey=PurchaseDateIcon}" />
+                    Icon="{StaticResource ResourceKey=PurchaseDateIcon}"
+                    ToolTip="Kaufdatum oder erworben am" />
             </Border>
 
             <Border
@@ -148,7 +149,8 @@
                 Height="30"
                 Margin="0,0,5,0"
                 VerticalAlignment="Center"
-                Icon="{StaticResource ResourceKey=ShopIcon}" />
+                Icon="{StaticResource ResourceKey=ShopIcon}"
+                ToolTip="Shop oder Gekauft bei/von" />
 
             <Border
                 Grid.Column="1"
@@ -177,6 +179,7 @@
             KeyboardNavigation.IsTabStop="True"
             KeyboardNavigation.TabIndex="8"
             NumberType="Currency"
+            PlaceholderText="Kaufbetrag oder Wert"
             Text="{Binding Path=CurrentRow.KaufBetrag, UpdateSourceTrigger=PropertyChanged}"
             ToolTip="Ursprünglicher Kaufbetrag eingeben" />
 
@@ -216,7 +219,7 @@
                 Background="White"
                 Command="{Binding Path=ShowInventarCommand}"
                 CommandParameter="{x:Static core:CommandButtons.ShowInventarImage}"
-                Header="Inventarbild"
+                Header="{Binding Path=HeaderInventar, FallbackValue=~HeaderInventar}"
                 ItemsSource="{Binding Path=AddButtonInventar}" />
 
             <UI:SplitButton
@@ -226,7 +229,7 @@
                 Background="White"
                 Command="{Binding Path=ShowPaymentCommand}"
                 CommandParameter="{x:Static core:CommandButtons.ShowPaymentImage}"
-                Header="Kaufbeleg"
+                Header="{Binding Path=HeaderPayment, FallbackValue=~HeaderPayment}"
                 ItemsSource="{Binding Path=AddButtonPayment}" />
         </StackPanel>
 

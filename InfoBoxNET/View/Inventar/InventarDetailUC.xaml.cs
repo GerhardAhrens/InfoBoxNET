@@ -84,14 +84,26 @@
             set => base.SetValue(value);
         }
 
-        private byte[] PhotoInventar { get; set; }
-        private byte[] PhotoPayment { get; set; }
-
         public Inventars CurrentRow
         {
             get => base.GetValue<Inventars>();
             set => base.SetValue(value);
         }
+
+        public string HeaderInventar
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value);
+        }
+
+        public string HeaderPayment
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value);
+        }
+
+        private byte[] PhotoInventar { get; set; }
+        private byte[] PhotoPayment { get; set; }
 
         public List<Attachment> Attachments { get; set; }
 
@@ -122,17 +134,20 @@
         {
             try
             {
+                this.HeaderInventar = "Inventarbild";
+                this.HeaderPayment = "Kaufbeleg";
+
                 DrawingImage iconInvAdd = this.CreateDrawingImageFromString("PHADD");
                 DrawingImage iconInvDel = this.CreateDrawingImageFromString("PHDEL");
 
-                this.AddButtonInventar.Add(new SplitButtonItem { Content = "Bild hinzufügen", Icon = iconInvAdd, Command = this.ShowInventarCommand, CommandParameter = "ADD_PIC" });
+                this.AddButtonInventar.Add(new SplitButtonItem { Content = "Bild hinzufügen/ändern", Icon = iconInvAdd, Command = this.ShowInventarCommand, CommandParameter = "ADD_PIC" });
                 this.AddButtonInventar.Add(new SplitButtonItem { Content = "Bild löschen", Icon = iconInvDel, Command = this.ShowInventarCommand, CommandParameter = "DEL_PIC" });
 
                 DrawingImage iconPayAdd = this.CreateDrawingImageFromString("PAYADD");
                 DrawingImage iconPayDel = this.CreateDrawingImageFromString("PAYDEL");
 
-                this.AddButtonPayment.Add(new SplitButtonItem { Content = "Zahlung hinzufügen", Icon = iconPayAdd, Command = this.ShowInventarCommand, CommandParameter = "ADD_PAY" });
-                this.AddButtonPayment.Add(new SplitButtonItem { Content = "Zahlung löschen", Icon = iconPayDel, Command = this.ShowInventarCommand, CommandParameter = "DEL_PAY" });
+                this.AddButtonPayment.Add(new SplitButtonItem { Content = "Zahlung hinzufügen/ändern", Icon = iconPayAdd, Command = this.ShowPaymentCommand, CommandParameter = "ADD_PAY" });
+                this.AddButtonPayment.Add(new SplitButtonItem { Content = "Zahlung löschen", Icon = iconPayDel, Command = this.ShowPaymentCommand, CommandParameter = "DEL_PAY" });
 
                 if (this.CurrentRow != null && this.RowAction == DataRowAction.Change)
                 {
@@ -159,43 +174,17 @@
                                 .DistinctBy(d => d).ToObservableCollection();
                         }
 
-                        this.PhotoInventar = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' AND ContentTyp = 'IMAGE'").Get().Result;
-                        if (this.PhotoInventar != null && this.PhotoInventar.Length > 0)
-                        {
-                            Guid photoId = ds.Connection.RecordSet<Guid>($"SELECT Id FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' AND ContentTyp = 'IMAGE'").Get().Result;
-                            InfoBoxNET.Model.Attachment photo = new()
-                            {
-                                Id = photoId,
-                                Filename = "Select",
-                                FileExtension = "Raw",
-                                FileDateTime = DateTime.Now,
-                                FileSize = this.PhotoInventar.Length,
-                                Content = this.PhotoInventar,
-                                ContentTyp = "IMAGE",
-                                ObjectId = this.CurrentRow.Id,
-                                ObjectName = nameof(Inventars),
-                                RowAction = DataRowAction.Nothing.ToString(),
-                            };
-
-                            if (this.Attachments == null)
-                            {
-                                this.Attachments = new List<Attachment>();
-                            }
-
-                            this.Photo = this.PhotoInventar;
-                            this.CurrentRow.Photo = this.PhotoInventar;
-                            this.Attachments.Add(photo);
-                        }
-
-                        this.PhotoPayment = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' AND ContentTyp = 'PAYMENT'").Get().Result;
+                        /* Kaufbeleg */
+                        this.PhotoPayment = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' COLLATE NOCASE AND ContentTyp = 'PAYMENT'").Get().Result;
                         if (this.PhotoPayment != null && this.PhotoPayment.Length > 0)
                         {
+                            Guid paymentId = ds.Connection.RecordSet<Guid>($"SELECT Id FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' COLLATE NOCASE AND ContentTyp = 'PAYMENT'").Get().Result;
                             ContentType contentType = ContentTypeDetector.Detect(this.PhotoPayment);
                             if (contentType == ContentType.Png || contentType == ContentType.Jpeg)
                             {
                                 InfoBoxNET.Model.Attachment photo = new()
                                 {
-                                    Id = Guid.CreateVersion7(),
+                                    Id = paymentId,
                                     Filename = "Select",
                                     FileExtension = "Raw",
                                     FileDateTime = DateTime.Now,
@@ -212,16 +201,59 @@
                                     this.Attachments = new List<Attachment>();
                                 }
 
+                                this.Photo = this.PhotoPayment;
                                 this.CurrentRow.Photo = this.PhotoPayment;
                                 this.Attachments.Add(photo);
+                                this.HeaderPayment = "Kaufbeleg (1)";
                             }
                             else
                             {
                                 this.PhotoPayment = null;
                                 this.Photo = null;
-                                this.DrawingSymbol = this.CreateDrawingImageFromString("PAYADD");
+                                this.HeaderPayment = "Kaufbeleg";
                             }
                         }
+
+                        /* Inventar Bild */
+                        this.PhotoInventar = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' COLLATE NOCASE AND ContentTyp = 'IMAGE'").Get().Result;
+                        if (this.PhotoInventar != null && this.PhotoInventar.Length > 0)
+                        {
+                            Guid photoId = ds.Connection.RecordSet<Guid>($"SELECT Id FROM TAB_Attachment WHERE ObjectName = '{nameof(Inventars)}' AND ObjectId = '{this.CurrentRow.Id.ToString()}' COLLATE NOCASE AND ContentTyp = 'IMAGE'").Get().Result;
+                            ContentType contentType = ContentTypeDetector.Detect(this.PhotoInventar);
+                            if (contentType == ContentType.Png || contentType == ContentType.Jpeg)
+                            {
+                                InfoBoxNET.Model.Attachment photo = new()
+                                {
+                                    Id = photoId,
+                                    Filename = "Select",
+                                    FileExtension = "Raw",
+                                    FileDateTime = DateTime.Now,
+                                    FileSize = this.PhotoInventar.Length,
+                                    Content = this.PhotoInventar,
+                                    ContentTyp = "IMAGE",
+                                    ObjectId = this.CurrentRow.Id,
+                                    ObjectName = nameof(Inventars),
+                                    RowAction = DataRowAction.Nothing.ToString(),
+                                };
+
+                                if (this.Attachments == null)
+                                {
+                                    this.Attachments = new List<Attachment>();
+                                }
+
+                                this.Photo = this.PhotoInventar;
+                                this.CurrentRow.Photo = this.PhotoInventar;
+                                this.Attachments.Add(photo);
+                                this.HeaderInventar = "Inventarbild (1)";
+                            }
+                            else
+                            {
+                                this.PhotoInventar = null;
+                                this.Photo = null;
+                                this.HeaderInventar = "Inventarbild";
+                            }
+                        }
+
                     }
                 }
                 else if (this.CurrentRow != null && this.RowAction == DataRowAction.Add)
@@ -260,7 +292,7 @@
         #endregion Windows Events
 
         #region Command Events
-        private void OnShowPayment(object commandParam)
+        private async void OnShowPayment(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.ShowPaymentImage)
             {
@@ -291,37 +323,71 @@
                     return;
                 }
 
-                byte[] data = File.ReadAllBytes(dialog.FileName);
-
-                // Bild vor dem Übernehmen validieren
-                this.LoadBitmap(data);
-
-                this.PhotoPayment = data;
-                this.Photo = data;
-
                 if (this.PhotoPayment != null && this.PhotoPayment.Length > 0)
                 {
-                    InfoBoxNET.Model.Attachment photo = new()
+                    Attachment att = this.Attachments.Find(f => f.ContentTyp == "PAYMENT");
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
                     {
-                        Id = Guid.CreateVersion7(),
-                        Filename = "Insert",
-                        FileExtension = Path.GetExtension(dialog.FileName),
-                        FileDateTime = DateTime.Now,
-                        FileSize = this.PhotoPayment.Length,
-                        Content = this.PhotoPayment,
-                        ContentTyp = "PAYMENT",
-                        ObjectId = this.CurrentRow.Id,
-                        ObjectName = nameof(Inventars),
-                        RowAction = DataRowAction.Add.ToString(),
-                    };
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
 
+                        byte[] dataUpdate = File.ReadAllBytes(dialog.FileName);
+                        this.LoadBitmap(dataUpdate);
+                        this.PhotoPayment = dataUpdate;
+
+                        att.Filename = Path.GetFileName(dialog.FileName);
+                        att.FileExtension = Path.GetExtension(dialog.FileName);
+                        att.Content = dataUpdate;
+                        att.RowAction = DataRowAction.Change.ToString();
+                        if (ds.UpdateRow<Attachment>(att) == true)
+                        {
+                            await Dispatcher.InvokeAsync(() =>
+                            {
+                                this.CurrentRow.Photo = this.PhotoPayment;
+                                this.Photo = this.PhotoPayment;
+                            }, System.Windows.Threading.DispatcherPriority.Background);
+                        }
+                    }
+
+                    return;
+                }
+                else
+                {
                     if (this.Attachments == null)
                     {
                         this.Attachments = new List<Attachment>();
                     }
 
-                    this.Attachments.Add(photo);
+                    byte[] dataNew = File.ReadAllBytes(dialog.FileName);
+                    // Bild vor dem Übernehmen validieren
+                    this.LoadBitmap(dataNew);
+
+                    this.PhotoPayment = dataNew;
+                    this.Photo = dataNew;
                     this.CurrentRow.Photo = this.PhotoPayment;
+
+                    if (this.PhotoPayment != null && this.PhotoPayment.Length > 0)
+                    {
+                        InfoBoxNET.Model.Attachment photo = new()
+                        {
+                            Id = Guid.CreateVersion7(),
+                            Filename = "Insert",
+                            FileExtension = Path.GetExtension(dialog.FileName),
+                            FileDateTime = DateTime.Now,
+                            FileSize = this.PhotoPayment.Length,
+                            Content = this.PhotoPayment,
+                            ContentTyp = "PAYMENT",
+                            ObjectId = this.CurrentRow.Id,
+                            ObjectName = nameof(Inventars),
+                            RowAction = DataRowAction.Add.ToString(),
+                        };
+
+                        this.Attachments.Add(photo);
+                        this.HeaderPayment = "Kaufbeleg (1)";
+                    }
                 }
             }
             else if (commandParam.ToString() == "DEL_PAY")
@@ -348,7 +414,7 @@
                     {
                         if (item.RowAction == "Delete")
                         {
-                            ds.DeleteRows<Attachment>(item, $"upper(ObjectId) = '{item.ObjectId.ToString().ToUpper()}' AND [ContentTyp] = 'PAYMENT' AND [ObjectName] = '{item.ObjectName}'");
+                            ds.DeleteRows<Attachment>(item, $"ObjectId = '{item.ObjectId}' COLLATE NOCASE AND [ContentTyp] = 'PAYMENT' AND [ObjectName] = '{item.ObjectName}'");
                         }
                     }
                 }
@@ -356,11 +422,12 @@
                 this.PhotoPayment = null;
                 this.Photo = null;
                 this.CurrentRow.Photo = null;
+                this.HeaderPayment = "Kaufbeleg";
             }
 
         }
 
-        private void OnShowInventar(object commandParam)
+        private async void OnShowInventar(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.ShowInventarImage)
             {
@@ -405,71 +472,58 @@
 
                         byte[] dataUpdate = File.ReadAllBytes(dialog.FileName);
                         this.LoadBitmap(dataUpdate);
+                        this.PhotoInventar = dataUpdate;
 
                         att.Filename = Path.GetFileName(dialog.FileName);
                         att.FileExtension = Path.GetExtension(dialog.FileName);
                         att.Content = dataUpdate;
                         att.RowAction = DataRowAction.Change.ToString();
-                        ds.UpdateRow<Attachment>(att);
+                        if (ds.UpdateRow<Attachment>(att) == true)
+                        {
+                            await Dispatcher.InvokeAsync(() =>
+                            {
+                                this.CurrentRow.Photo = this.PhotoInventar;
+                                this.Photo = this.PhotoInventar;
+                            }, System.Windows.Threading.DispatcherPriority.Background);
+                        }
                     }
 
                     return;
                 }
-
-                /* Erst das aktuelle Bild löschen, bevor das neue Bild übernommen wird */
-                if (this.Attachments == null)
-                {
-                    this.Attachments = new List<Attachment>();
-                }
                 else
                 {
-                    Attachment att = this.Attachments.Find(f => f.ContentTyp == "IMAGE");
-                    this.Attachments.Remove(att);
-                    att.RowAction = DataRowAction.Delete.ToString();
-
-                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
-                    {
-                        ds.OpenConnection();
-                        if (ds.Connection == null)
-                        {
-                            return;
-                        }
-
-                        ds.DeleteRows<Attachment>(att, $"upper(ObjectId) = '{att.ObjectId.ToString().ToUpper()}' AND [ContentTyp] = 'IMAGE' AND [ObjectName] = '{att.ObjectName}'");
-                    }
-                }
-
-                byte[] data = File.ReadAllBytes(dialog.FileName);
-
-                // Bild vor dem Übernehmen validieren
-                this.LoadBitmap(data);
-
-                this.PhotoInventar = data;
-                this.Photo = data;
-
-                if (this.PhotoInventar != null && this.PhotoInventar.Length > 0)
-                {
-                    InfoBoxNET.Model.Attachment photo = new()
-                    {
-                        Id = Guid.CreateVersion7(),
-                        Filename = "Insert",
-                        FileExtension = Path.GetExtension(dialog.FileName),
-                        FileDateTime = DateTime.Now,
-                        FileSize = this.PhotoInventar.Length,
-                        Content = this.PhotoInventar,
-                        ContentTyp = "IMAGE",
-                        ObjectId = this.CurrentRow.Id,
-                        ObjectName = nameof(Inventars),
-                        RowAction = DataRowAction.Add.ToString(),
-                    };
-
                     if (this.Attachments == null)
                     {
                         this.Attachments = new List<Attachment>();
                     }
 
-                    this.Attachments.Add(photo);
+                    byte[] dataNew = File.ReadAllBytes(dialog.FileName);
+                    // Bild vor dem Übernehmen validieren
+                    this.LoadBitmap(dataNew);
+
+                    this.PhotoInventar = dataNew;
+                    this.Photo = dataNew;
                     this.CurrentRow.Photo = this.PhotoInventar;
+
+                    if (this.PhotoInventar != null && this.PhotoInventar.Length > 0)
+                    {
+                        InfoBoxNET.Model.Attachment photo = new()
+                        {
+                            Id = Guid.CreateVersion7(),
+                            Filename = "Insert",
+                            FileExtension = Path.GetExtension(dialog.FileName),
+                            FileDateTime = DateTime.Now,
+                            FileSize = this.PhotoInventar.Length,
+                            Content = this.PhotoInventar,
+                            ContentTyp = "IMAGE",
+                            ObjectId = this.CurrentRow.Id,
+                            ObjectName = nameof(Inventars),
+                            RowAction = DataRowAction.Add.ToString(),
+                        };
+
+                        this.Attachments.Add(photo);
+                        this.HeaderInventar = "Inventarbild (1)";
+                    }
                 }
             }
             else if (commandParam.ToString() == "DEL_PIC")
@@ -496,7 +550,7 @@
                     {
                         if (item.RowAction == "Delete")
                         {
-                            ds.DeleteRows<Attachment>(item, $"upper(ObjectId) = '{item.ObjectId.ToString().ToUpper()}' AND [ContentTyp] = 'IMAGE' AND [ObjectName] = '{item.ObjectName}'");
+                            ds.DeleteRows<Attachment>(item, $"ObjectId = '{item.ObjectId}' COLLATE NOCASE AND [ContentTyp] = 'IMAGE' AND [ObjectName] = '{item.ObjectName}'");
                         }
                     }
                 }
@@ -504,6 +558,7 @@
                 this.PhotoInventar = null;
                 this.Photo = null;
                 this.CurrentRow.Photo = null;
+                this.HeaderInventar = "Inventarbild";
             }
         }
 
