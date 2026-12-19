@@ -74,6 +74,8 @@
 
         public static string DatabasePath { get; set; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Database", "InfoBox.db");
 
+        public static bool IsRestarting { get; private set; }
+
         /// <summary>
         /// Verwaltet die Startlogik der Anwendung, einschließlich der Initialisierung der Ländereinstellungen und der Konfiguration der Benutzereinstellungen.
         /// </summary>
@@ -213,6 +215,7 @@
                     settings.Username = $"{Environment.UserDomainName}\\{Environment.UserName}";
                     settings.LetzterZugriff = DateTime.Now;
                     settings.FrageExit = true;
+                    settings.DatabasePath = DatabasePath;
                     settings.Save();
                 }
                 else
@@ -428,6 +431,24 @@
             {
                 Process.GetCurrentProcess().Kill(true);
             }
+        }
+
+        public static void Restart()
+        {
+            IsRestarting = true;
+
+            var exePath = Environment.ProcessPath;
+            if (!string.IsNullOrWhiteSpace(exePath))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = exePath,
+                    UseShellExecute = true
+                });
+            }
+
+            Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Application.Current.Shutdown(0);
         }
     }
 }

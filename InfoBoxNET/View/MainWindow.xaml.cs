@@ -2,6 +2,7 @@
 {
     using System.ComponentModel;
     using System.Data;
+    using System.IO;
     using System.Windows;
     using System.Windows.Controls;
     using System.Windows.Data;
@@ -22,6 +23,7 @@
             WeakEventManager<WindowBase, CancelEventArgs>.AddHandler(this, "Closing", this.OnWindowClosing);
 
             this.StatusBarAccountCommand = new CommandBase(commandParam => this.OnStatusBarCommand(commandParam), () => true);
+            this.StatusBarDatasourceCommand = new CommandBase(commandParam => this.OnStatusBarCommand(commandParam), () => true);
 
             this.SetVectorIcon("IconApplicationLogo", 64);
             this.WindowTitel = LocalizationValue.Get("WindowsTitelZeile");
@@ -33,6 +35,7 @@
 
         #region Properties
         public CommandBase StatusBarAccountCommand { get; private set; }
+        public CommandBase StatusBarDatasourceCommand { get; private set; }
 
         public string WindowTitel
         {
@@ -86,30 +89,32 @@
         private void ConfigurationStatusInfoBar()
         {
             #region Test Visibility
-            StatusBar.Rights.Show(false);
-            StatusBar.Datasource.Show(false);
+            this.StatusBar.Rights.Show(false);
+            this.StatusBar.Datasource.Show(true);
             #endregion Test Visibility
 
             #region Lange Text in Notification
-            //StatusBar.SetNotification("Dies ist eine sehr lange Meldung welche den gesamten freien Platz innerhalb der StatusInfoBar ausfüllen sollte. Danach muss der Text automatisch mit Ellipsis abgeschnitten werden.");
+            //this.StatusBar.SetNotification("Dies ist eine sehr lange Meldung welche den gesamten freien Platz innerhalb der StatusInfoBar ausfüllen sollte. Danach muss der Text automatisch mit Ellipsis abgeschnitten werden.");
             #endregion Lange Text in Notification
 
             #region Test Text
-            //StatusBar.Rights.Text = "Benutzerrechte";
-            //StatusBar.Date.Text = System.DateTime.Now.ToString("dd.MM.yyyy HH:mm");
-            //StatusBar.Datasource.Text = "Datenquelle";
+            //this.StatusBar.Rights.Text = "Benutzerrechte";
+            //this.StatusBar.Date.Text = System.DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+            this.StatusBar.Datasource.Text = Path.GetFileName(App.Settings.DatabasePath);
             #endregion Test Text
 
             #region Test Farben
-            //StatusBar.Account.SetColors(Brushes.Green, Brushes.AliceBlue);
+            //this.StatusBar.Account.SetColors(Brushes.Green, Brushes.AliceBlue);
             #endregion Test Farben
 
             #region Command
-            StatusBar.Account.Command = this.StatusBarAccountCommand;
+            this.StatusBar.Account.Command = this.StatusBarAccountCommand;
+            this.StatusBar.Datasource.Command = this.StatusBarDatasourceCommand;
+
             #endregion Command
 
             #region Auto Timer
-            StatusBar.AutoUpdateDateTime = true;
+            this.StatusBar.AutoUpdateDateTime = true;
             #endregion Auto Timer
         }
 
@@ -127,24 +132,28 @@
         {
             e.Cancel = false;
 
+            // Beim Neustart den regulären Closing-Code überspringen
+            if (App.IsRestarting)
+            {
+                return;
+            }
 
             MessageBoxResult msgYN;
-            if (this.Tag != null)
-            {
-                msgYN = this.Message.AppExitMessage(this.Tag.ToString());
-            }
-            else
+            if (App.Settings.FrageExit == true)
             {
                 msgYN = this.Message.AppExitMessage();
-            }
-
-            if (msgYN == MessageBoxResult.Yes)
-            {
-                App.ApplicationExit();
+                if (msgYN == MessageBoxResult.Yes)
+                {
+                    App.ApplicationExit();
+                }
+                else
+                {
+                    e.Cancel = true;
+                }
             }
             else
             {
-                e.Cancel = true;
+                e.Cancel = false;
             }
         }
 
@@ -156,7 +165,12 @@
             if (commandParam is StatusInfoBarItem item && item.ItemType == StatusItemType.Account)
             {
                 string accountText = item.Text;
-                this.Message.Hinweis("StatusBar", $"Klick auf StatusBar {item.ItemType} => {accountText}");
+                this.Message.Hinweis("StatusBar", $"Aktueller Benutzer: {item.ItemType} => {accountText}");
+            }
+            else if (commandParam is StatusInfoBarItem itemDB && itemDB.ItemType == StatusItemType.Datasource)
+            {
+                string databaseText = App.Settings.DatabasePath;
+                this.Message.Hinweis("StatusBar", $"Datenquelle: {itemDB.ItemType} => {databaseText}");
             }
         }
         #endregion Command Events

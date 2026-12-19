@@ -1,5 +1,6 @@
 ﻿namespace InfoBoxNET.View
 {
+    using System.Diagnostics;
     using System.Windows;
     using System.Windows.Controls;
 
@@ -14,14 +15,24 @@
         {
             this.InitializeComponent();
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
+            this.NewStartApplicationCommand = new CommandBase(commandParam => this.OnNewStartApplication(commandParam), () => true);
+
             this.DataContext = this;
         }
 
         #region Properties
+
+        public CommandBase NewStartApplicationCommand { get; private set; }
         public string WindowTitel
         {
             get => base.GetValue<string>();
             set => base.SetValue(value);
+        }
+
+        public string DatabasePath
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value, this.SetStringSettingHandler);
         }
 
         public bool SelectionExitAnswer
@@ -31,6 +42,7 @@
         }
 
         private ApplicationSettings Settings { get; set; }
+        private MessageBase Message { get; } = new MessageBase();
 
         #endregion Properties
 
@@ -44,9 +56,16 @@
 
                 this.Settings = App.Settings;
                 this.SelectionExitAnswer = this.Settings.FrageExit;
+                this.DatabasePath = this.Settings.DatabasePath;
             }
         }
         #endregion WindowEventHandler
+
+        private void OnNewStartApplication(object commandParam)
+        {
+            Message.Warning("Neustart erforderlich", "Die Änderungen an der Datenbankpfad werden erst nach einem Neustart der Anwendung wirksam.");
+            App.Restart();
+        }
 
         private void SetBoolSettingHandler(bool arg1, string arg2)
         {
@@ -56,5 +75,28 @@
             }
         }
 
+        private void SetStringSettingHandler(string arg1, string arg2)
+        {
+            if (string.IsNullOrEmpty(arg1) == true)
+            {
+                return;
+            }
+
+            if (arg2 == nameof(this.DatabasePath))
+            {
+                App.Settings.DatabasePath = arg1;
+                App.DatabasePath = arg1;
+
+                using (ApplicationSettings settings = new ApplicationSettings())
+                {
+                    if (settings.IsExitSettings() == true)
+                    {
+                        settings.LetzterZugriff = DateTime.Now;
+                        settings.DatabasePath = arg1;
+                        settings.Save();
+                    }
+                }
+            }
+        }
     }
 }

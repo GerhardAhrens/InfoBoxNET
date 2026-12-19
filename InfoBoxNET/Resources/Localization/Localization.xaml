@@ -7,7 +7,7 @@
     <system:String x:Key="DialogWindowsTitelZeile">Beispiel Dialog Window</system:String>
 
     <system:String x:Key="MessageExit_Titel_DE">Beenden</system:String>
-    <system:String x:Key="MessageExit_Text_DE">Wollen Sie die Anwendung beenden? ({0})</system:String>
+    <system:String x:Key="MessageExit_Text_DE">Wollen Sie die Anwendung beenden?</system:String>
 
 
 </ResourceDictionary>
