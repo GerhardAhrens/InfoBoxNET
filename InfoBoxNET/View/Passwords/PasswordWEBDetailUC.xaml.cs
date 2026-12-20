@@ -184,7 +184,7 @@ namespace InfoBoxNET.View
                             .DistinctBy(d => d).ToObservableCollection();
                     }
 
-                    this.Photo = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectId = '{this.CurrentRow.Id.ToString()}'").Get().Result;
+                    this.Photo = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE UPPER(ObjectId) = '{this.CurrentRow.Id.ToString().ToUpper()}'").Get().Result;
                     this.CurrentRow.Photo = this.Photo;
                 }
 

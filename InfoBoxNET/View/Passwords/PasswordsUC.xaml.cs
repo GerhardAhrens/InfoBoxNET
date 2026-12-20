@@ -1061,7 +1061,7 @@ namespace InfoBoxNET.View
                                         ds.OpenConnection();
                                     }
 
-                                    List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE ObjectId = '{rowId.ToString()}'").Get().Result;
+                                    List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE UPPER(ObjectId) = '{rowId.ToString().ToUpper()}'").Get().Result;
                                     if (photo != null && photo.Any() == true)
                                     {
                                         ds.DeleteRows<Attachment>(photo[0]);
@@ -1074,7 +1074,7 @@ namespace InfoBoxNET.View
                                         ds.OpenConnection();
                                     }
 
-                                    int countUpdate = ds.Connection.RecordSet<int>($"SELECT COUNT(*) FROM TAB_Attachment WHERE ObjectId='{rowId.ToString()}'").Get().Result;
+                                    int countUpdate = ds.Connection.RecordSet<int>($"SELECT COUNT(*) FROM TAB_Attachment WHERE UPPER(ObjectId) ='{rowId.ToString().ToUpper()}'").Get().Result;
                                     if (countUpdate == 0)
                                     {
                                         InfoBoxNET.Model.Attachment photo = new()
@@ -1092,7 +1092,7 @@ namespace InfoBoxNET.View
                                     }
                                     else
                                     {
-                                        List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE ObjectId = '{rowId.ToString()}'").Get().Result;
+                                        List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE UPPER(ObjectId) = '{rowId.ToString().ToUpper()}'").Get().Result;
                                         photo[0].FileSize = rowView.Photo.Length;
                                         photo[0].Content = rowView.Photo;
                                     }
@@ -1207,7 +1207,7 @@ namespace InfoBoxNET.View
                                         ds.OpenConnection();
                                     }
 
-                                    List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE ObjectId = '{rowId.ToString()}'").Get().Result;
+                                    List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE UPPER(ObjectId) = '{rowId.ToString().ToUpper()}'").Get().Result;
                                     if (photo != null && photo.Any() == true)
                                     {
                                         ds.DeleteRows<Attachment>(photo[0]);
@@ -1220,7 +1220,16 @@ namespace InfoBoxNET.View
                                         ds.OpenConnection();
                                     }
 
-                                    int countUpdate = ds.Connection.RecordSet<int>($"SELECT COUNT(*) FROM TAB_Attachment WHERE ObjectId='{rowId.ToString()}'").Get().Result;
+                                    if (rowView.Photo != null)
+                                    {
+                                        List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE UPPER(ObjectId) = '{rowId.ToString().ToUpper()}'").Get().Result;
+                                        if (photo != null && photo.Any() == true)
+                                        {
+                                            ds.DeleteRows<Attachment>(photo[0]);
+                                        }
+                                    }
+
+                                    int countUpdate = ds.Connection.RecordSet<int>($"SELECT COUNT(*) FROM TAB_Attachment WHERE UPPER(ObjectId)='{rowId.ToString().ToUpper()}'").Get().Result;
                                     if (countUpdate == 0)
                                     {
                                         InfoBoxNET.Model.Attachment photo = new()
@@ -1230,15 +1239,15 @@ namespace InfoBoxNET.View
                                             FileDateTime = DateTime.Now,
                                             FileSize = rowView.Photo.Length,
                                             Content = rowView.Photo,
-                                            ObjectId = new Guid(rowId.Value.ToString()),
-                                            ObjectName = "PasswordPin",
+                                            ObjectId = new Guid(rowId.Value.ToString().ToUpper()),
+                                            ObjectName = nameof(PasswordPin),
                                         };
 
                                         ds.InsertRow<Attachment>(photo);
                                     }
                                     else
                                     {
-                                        List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE ObjectId = '{rowId.ToString()}'").Get().Result;
+                                        List<Attachment> photo = ds.Connection.RecordSet<List<Attachment>>($"SELECT * FROM TAB_Attachment WHERE UPPER(ObjectId) = '{rowId.ToString().ToUpper()}'").Get().Result;
                                         photo[0].FileSize = rowView.Photo.Length;
                                         photo[0].Content = rowView.Photo;
                                     }

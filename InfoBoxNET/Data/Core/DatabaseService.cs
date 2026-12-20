@@ -484,7 +484,7 @@ namespace System.Data.SQLite
                         object value = property.GetValue(dataObject, null);
                         if (value != null && value.GetType() == typeof(Guid))
                         {
-                            value = value.ToString();
+                            value = value.ToString().ToUpper();
                         }
 
                         command.Parameters.AddWithValue(parameterName, value ?? DBNull.Value);
@@ -574,7 +574,15 @@ namespace System.Data.SQLite
                     foreach (PropertyInfo property in primaryKeys)
                     {
                         string parameterName = "@key_" + property.Name;
-                        whereClauses.Add($"UPPER([{property.Name}]) = {parameterName}");
+                        if (property.GetValue(dataObject, null).GetType() == typeof(Guid))
+                        {
+                            whereClauses.Add($"UPPER([{property.Name}]) = {parameterName}");
+                        }
+                        else
+                        {
+                            whereClauses.Add($"[{property.Name}] = {parameterName}");
+                        }
+
                         object value = property.GetValue(dataObject, null);
 
                         command.Parameters.AddWithValue(parameterName, GetSQLiteValue(value));
@@ -646,10 +654,15 @@ namespace System.Data.SQLite
                     // WHERE-Klausel und SQLite-Parameter erstellen
                     foreach (PropertyInfo property in primaryKeys)
                     {
-                        string columnName = property.Name;
-                        string parameterName = "@key_" + columnName;
-
-                        whereClauses.Add($"[{columnName}] = {parameterName}");
+                        string parameterName = "@key_" + property.Name;
+                        if (property.GetValue(dataObject, null).GetType() == typeof(Guid))
+                        {
+                            whereClauses.Add($"UPPER([{property.Name}]) = {parameterName}");
+                        }
+                        else
+                        {
+                            whereClauses.Add($"[{property.Name}] = {parameterName}");
+                        }
 
                         object value = property.GetValue(dataObject, null);
 

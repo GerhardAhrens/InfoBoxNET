@@ -123,6 +123,7 @@ namespace System.Data.SQLite
                 }
 
                 sb.Remove(sb.ToString().Length - 1, 1);
+                sb.Append(" COLLATE NOCASE ");
                 sb.Append('\n').Append(')');
             }
 
@@ -155,20 +156,20 @@ namespace System.Data.SQLite
                             ListSortDirection sortDirection = customerAttr.SortDirection;
                             if (sortDirection == ListSortDirection.Ascending)
                             {
-                                sb.Append($"{customerAttr.ColumnName} ASC,");
+                                sb.Append($"{customerAttr.ColumnName} COLLATE NOCASE ASC,");
                             }
                             else if (sortDirection == ListSortDirection.Descending)
                             {
-                                sb.Append($"{customerAttr.ColumnName} DESC,");
+                                sb.Append($"{customerAttr.ColumnName} COLLATE NOCASE DESC,");
                             }
                             else
                             {
-                                sb.Append($"{customerAttr.ColumnName},");
+                                sb.Append($"{customerAttr.ColumnName} COLLATE NOCASE,");
                             }
                         }
 
                         sb.Remove(sb.ToString().Trim().Length - 1, 1);
-                        sb.Append(" COLLATE NOCASE);").Append('\n');
+                        sb.Append(");").Append('\n');
                     }
                 }
             }

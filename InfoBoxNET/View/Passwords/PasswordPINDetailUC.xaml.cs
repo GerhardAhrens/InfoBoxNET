@@ -156,8 +156,8 @@ namespace InfoBoxNET.View
 
                     this.RisikobewertungSource = new ObservableCollection<string> { "Niedrig", "Mittel", "Hoch" };
 
-                    this.Photo = ds.Connection.RecordSet<byte[]>($"SELECT Content FROM TAB_Attachment WHERE ObjectId = '{this.CurrentRow.Id.ToString()}'").Get().Result;
-                    this.CurrentRow.Photo = this.Photo;
+                    string sql = $"SELECT Content FROM TAB_Attachment WHERE UPPER(ObjectId) = '{this.CurrentRow.Id.ToString().ToUpper()}'";
+                    this.Photo = ds.Connection.RecordSet<byte[]>(sql).Get().Result;
                 }
 
                 this.HorizontalImageList.SelectedValue = this.CurrentRow.Symbol;
