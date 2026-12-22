@@ -169,6 +169,15 @@
                     Content="Verkäufer"
                     Description="Shop/Laden verwalten"
                     Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
+
+                <UI:SplitButtonSeparator />
+
+                <UI:SplitButtonItem
+                    Command="{Binding Path=CatalogKontaktTypCommand}"
+                    CommandParameter="{x:Static core:CommandButtons.CatKontaktTyp}"
+                    Content="Kontakttypen"
+                    Description="Kontakttypen verwalten"
+                    Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
             </UI:SplitButton>
 
             <UI:MenuButton

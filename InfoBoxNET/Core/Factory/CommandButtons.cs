@@ -50,6 +50,8 @@
         CatKeywords = 52,
         [Description("Katalog Verkäufer")]
         CatVerkaefer = 53,
+        [Description("Katalog Kontakttypen")]
+        CatKontaktTyp = 54,
         [Description("Informationen")]
         InformationPopup = 100,
         [Description("Einstellungen")]

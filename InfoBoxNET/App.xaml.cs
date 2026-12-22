@@ -274,6 +274,7 @@
                 createSQL = sqlText.CreateTable();
             }
 
+            /* Inventar */
             sqliteConnection.RecordSet<int>(createSQL).Execute();
 
             using (SQLGenerator<Inventars> sqlText = new SQLGenerator<Inventars>(null))
@@ -310,34 +311,22 @@
             }
 
             sqliteConnection.RecordSet<int>(createSQL).Execute();
+
+            /* Kontakte */
+            using (SQLGenerator<Kontakte> sqlText = new SQLGenerator<Kontakte>(null))
+            {
+                createSQL = sqlText.CreateTable();
+            }
+
+            sqliteConnection.RecordSet<int>(createSQL).Execute();
+
+            using (SQLGenerator<KontaktTyp> sqlText = new SQLGenerator<KontaktTyp>(null))
+            {
+                createSQL = sqlText.CreateTable();
+            }
+
+            sqliteConnection.RecordSet<int>(createSQL).Execute();
         }
-
-        /*
-            CREATE VIEW IF NOT EXISTS VW_Inventar AS
-            SELECT
-                I.Id,
-                I.Title,
-                I.Description,
-                I.KaufBetrag,
-                I.GekauftAm,
-                I.Ablageort,
-
-                -- InventarTyp
-                I.InventarTyp,
-                IT.Title AS InventarTypTitle,
-
-                -- VerkäuferTyp
-                I.VerkauftTyp,
-                VT.Title AS VerkaeuferTypTitle
-
-            FROM TAB_Inventar AS I
-
-            LEFT JOIN TAB_InventarTyp AS IT
-                ON I.InventarTyp = IT.Typ
-
-            LEFT JOIN TAB_VerkaeuferTyp AS VT
-            ON I.VerkauftTyp = VT.Typ;
-         */
 
         /// <summary>
         /// Darstellen einer Fehlermeldung mit eventueller Exception, die Applikationsweit verwendet werden kann, 

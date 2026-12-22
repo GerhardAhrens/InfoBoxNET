@@ -48,6 +48,7 @@ namespace InfoBoxNET.View
             this.CatalogInventoryTypesCommand = new CommandBase(commandParam => this.OnCatalogInventoryTypes(commandParam), () => true);
             this.CatalogKeywordsCommand = new CommandBase(commandParam => this.OnCatalogKeywords(commandParam), () => true);
             this.CatalogVerkaeferCommand = new CommandBase(commandParam => this.OnCatalogVerkaefer(commandParam), () => true);
+            this.CatalogKontaktTypCommand = new CommandBase(commandParam => this.OnCatalogKontaktTyp(commandParam), () => true);
 
             this.DataContext = this;
         }
@@ -89,6 +90,7 @@ namespace InfoBoxNET.View
         public CommandBase CatalogInventoryTypesCommand { get; private set; }
         public CommandBase CatalogKeywordsCommand { get; private set; }
         public CommandBase CatalogVerkaeferCommand { get; private set; }
+        public CommandBase CatalogKontaktTypCommand { get; private set; }
 
         public string InstallFolder
         {
@@ -212,6 +214,21 @@ namespace InfoBoxNET.View
         private async void OnCatalogVerkaefer(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.CatVerkaefer)
+            {
+                ChangeViewEventArgs args = new();
+                args.FromPage = CommandButtons.Home;
+                args.MenuButton = button;
+
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
+            }
+        }
+
+        private async void OnCatalogKontaktTyp(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.CatKontaktTyp)
             {
                 ChangeViewEventArgs args = new();
                 args.FromPage = CommandButtons.Home;
