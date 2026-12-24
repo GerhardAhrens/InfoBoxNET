@@ -1,11 +1,9 @@
 ﻿namespace InfoBoxNET
 {
     using System.ComponentModel;
-    using System.Data;
     using System.IO;
     using System.Windows;
     using System.Windows.Controls;
-    using System.Windows.Data;
     using System.Windows.Input;
 
     using InfoBoxNET.Core;
@@ -209,7 +207,7 @@
                         this.WorkContent = null;
                         this.WorkContent = (UserControl)Factory.Get<UserControlBase, CommandButtons>((CommandButtons)commandParam.MenuButton, commandParam);
                     }
-                    else if (button.In(CommandButtons.CatPasswordGroup, CommandButtons.CatInventoryTypes, CommandButtons.CatKeywords,CommandButtons.CatVerkaefer))
+                    else if (button.In(CommandButtons.CatPasswordGroup, CommandButtons.CatInventoryTypes, CommandButtons.CatKeywords,CommandButtons.CatVerkaefer, CommandButtons.CatKontaktTyp))
                     {
                         if (App.EventAgg.IsSubscription<WindowsTitelEvent>() == true)
                         {
@@ -257,6 +255,7 @@
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatInventoryTypes, (param) => new CatInventarTypUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatKeywords, (param) => new CatSchlagworte((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatVerkaefer, (param) => new CatSalesUC((ChangeViewEventArgs)param!));
+            Factory.RegisterTransient<CommandButtons>(CommandButtons.CatKontaktTyp, (param) => new CatKontaktTypUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.PrintDocument, (param) => new ReportingViewUC((ChangeViewEventArgs)param!));
         }
     }

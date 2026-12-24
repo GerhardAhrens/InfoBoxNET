@@ -142,6 +142,13 @@ namespace InfoBoxNET.View
         {
             if (string.IsNullOrEmpty(this.Title) == false)
             {
+                bool isTyp = this.DataSource.Cast<InfoBoxNET.Model.VerkaeuferTyp>().Any(k => k.Typ == this.Typ);
+                if (isTyp == true)
+                {
+                    this.Message.ShowMessage("Katalog", $"Der Shop/Laden Typ'{this.Typ}' existiert bereits.");
+                    return;
+                }
+
                 using (DatabaseService ds = new DatabaseService(App.DatabasePath))
                 {
                     ds.OpenConnection();

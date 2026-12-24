@@ -46,6 +46,11 @@ namespace InfoBoxNET.Model
         [PrintAttribute]
         [ExportAttribute]
         [TableColumn(SQLiteDataType.Text, 50)]
+        public string Anrede { get; set; }
+
+        [PrintAttribute]
+        [ExportAttribute]
+        [TableColumn(SQLiteDataType.Text, 50)]
         public string Vorname { get; set; }
 
         [PrintAttribute]
@@ -71,6 +76,9 @@ namespace InfoBoxNET.Model
 
         [TableColumn(SQLiteDataType.Text, 100)]
         public string Adresse2 { get; set; }
+
+        [TableColumn(SQLiteDataType.Text, 100)]
+        public string Adresse3 { get; set; }
 
         [TableColumn(SQLiteDataType.Text, 10)]
         public string Land { get; set; }

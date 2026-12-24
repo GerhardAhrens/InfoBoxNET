@@ -52,6 +52,8 @@
         CatVerkaefer = 53,
         [Description("Katalog Kontakttypen")]
         CatKontaktTyp = 54,
+        [Description("Katalog Dokumenttypen")]
+        CatDokumentTyp = 55,
         [Description("Informationen")]
         InformationPopup = 100,
         [Description("Einstellungen")]
