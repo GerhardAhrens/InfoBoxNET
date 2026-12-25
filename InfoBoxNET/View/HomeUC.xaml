@@ -178,6 +178,15 @@
                     Content="Kontakttypen"
                     Description="Kontakttypen verwalten"
                     Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
+
+                <UI:SplitButtonSeparator />
+
+                <UI:SplitButtonItem
+                    Command="{Binding Path=CatalogDokumentTypCommand}"
+                    CommandParameter="{x:Static core:CommandButtons.CatDokumentTyp}"
+                    Content="Dokumenttypen"
+                    Description="Dokumenttypen verwalten"
+                    Icon="{StaticResource ResourceKey=CatalogDataIcon}" />
             </UI:SplitButton>
 
             <UI:MenuButton

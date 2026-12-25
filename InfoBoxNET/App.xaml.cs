@@ -326,6 +326,13 @@
             }
 
             sqliteConnection.RecordSet<int>(createSQL).Execute();
+
+            using (SQLGenerator<DokumentTyp> sqlText = new SQLGenerator<DokumentTyp>(null))
+            {
+                createSQL = sqlText.CreateTable();
+            }
+
+            sqliteConnection.RecordSet<int>(createSQL).Execute();
         }
 
         /// <summary>

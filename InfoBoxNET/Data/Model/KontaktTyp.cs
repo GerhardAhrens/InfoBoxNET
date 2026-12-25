@@ -19,7 +19,6 @@ namespace InfoBoxNET.Model
     using System.Data.SQLite;
     using System.Diagnostics;
 
-    [DebuggerDisplay("{this.FullName}")]
     [DataTable("TAB_KontaktTyp")]
     public sealed partial class KontaktTyp
     {

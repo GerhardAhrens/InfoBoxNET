@@ -207,7 +207,7 @@
                         this.WorkContent = null;
                         this.WorkContent = (UserControl)Factory.Get<UserControlBase, CommandButtons>((CommandButtons)commandParam.MenuButton, commandParam);
                     }
-                    else if (button.In(CommandButtons.CatPasswordGroup, CommandButtons.CatInventoryTypes, CommandButtons.CatKeywords,CommandButtons.CatVerkaefer, CommandButtons.CatKontaktTyp))
+                    else if (button.In(CommandButtons.CatPasswordGroup, CommandButtons.CatInventoryTypes, CommandButtons.CatKeywords,CommandButtons.CatVerkaefer, CommandButtons.CatKontaktTyp, CommandButtons.CatDokumentTyp))
                     {
                         if (App.EventAgg.IsSubscription<WindowsTitelEvent>() == true)
                         {
@@ -256,6 +256,7 @@
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatKeywords, (param) => new CatSchlagworte((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatVerkaefer, (param) => new CatSalesUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatKontaktTyp, (param) => new CatKontaktTypUC((ChangeViewEventArgs)param!));
+            Factory.RegisterTransient<CommandButtons>(CommandButtons.CatDokumentTyp, (param) => new CatDokumentTypUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.PrintDocument, (param) => new ReportingViewUC((ChangeViewEventArgs)param!));
         }
     }
