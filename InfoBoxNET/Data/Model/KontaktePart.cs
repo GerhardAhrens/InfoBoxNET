@@ -1,7 +1,7 @@
 //-----------------------------------------------------------------------
 // <copyright file="KontaktPart.cs" company="www.lifeprojects.de">
 //     Class: Kontakt
-//     Copyright © www.lifeprojects.de 2022
+//     Copyright © www.lifeprojects.de 2026
 // </copyright>
 //
 // <author>Gerhard Ahrens - www.lifeprojects.de</author>
