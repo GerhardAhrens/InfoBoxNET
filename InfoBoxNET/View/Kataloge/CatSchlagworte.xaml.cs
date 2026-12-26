@@ -82,7 +82,7 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
-        public bool DataNotFound
+        public bool DataFound
         {
             get => base.GetValue<bool>();
             set => base.SetValue(value);
@@ -229,7 +229,7 @@ namespace InfoBoxNET.View
                     }
 
                     this.DataSource = ds.Connection.RecordSet<List<Schlagwoerter>>("SELECT Id, Title, Rubrik, IsAktiv FROM TAB_Schlagwoerter").Get().Result;
-                    this.DataNotFound = (this.DataSource != null || this.DataSource?.Any() == false);
+                    this.DataFound = (this.DataSource != null || this.DataSource?.Any() == false);
                     if (pos > 0)
                     {
                         // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
@@ -247,6 +247,12 @@ namespace InfoBoxNET.View
                         }, System.Windows.Threading.DispatcherPriority.Background);
                     }
                 }
+
+                if (this.DataFound == false)
+                {
+                    this.IsAktiv = true;
+                }
+
             }
             catch (Exception ex)
             {

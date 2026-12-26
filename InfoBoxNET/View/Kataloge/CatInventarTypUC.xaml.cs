@@ -273,6 +273,13 @@ namespace InfoBoxNET.View
                         }, System.Windows.Threading.DispatcherPriority.Background);
                     }
                 }
+
+                if (this.DataFound == false)
+                {
+                    this.IsAktiv = true;
+                    this.Typ = 1;
+                }
+
             }
             catch (Exception ex)
             {

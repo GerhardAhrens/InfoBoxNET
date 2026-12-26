@@ -94,12 +94,13 @@ namespace InfoBoxNET.View
             set => base.SetValue(value);
         }
 
-        public bool DataNotFound
+        public bool DataFound
         {
             get => base.GetValue<bool>();
             set => base.SetValue(value);
         }
 
+        private int CountMax { get; set; }
         private ChangeViewEventArgs CurrentCtorArgs { get; set; }
         private MessageBase Message { get; } = new MessageBase();
         #endregion Properties
@@ -142,10 +143,12 @@ namespace InfoBoxNET.View
         {
             if (string.IsNullOrEmpty(this.Title) == false)
             {
-                bool isTyp = this.DataSource.Cast<InfoBoxNET.Model.VerkaeuferTyp>().Any(k => k.Typ == this.Typ);
+                bool? isTyp = this.DataSource?.Cast<InfoBoxNET.Model.VerkaeuferTyp>().Any(k => k.Typ == this.Typ);
                 if (isTyp == true)
                 {
-                    this.Message.ShowMessage("Katalog", $"Der Shop/Laden Typ'{this.Typ}' existiert bereits.");
+                    this.CountMax = this.DataSource.Cast<InfoBoxNET.Model.VerkaeuferTyp>().Max(k => k.Typ) + 1;
+                    this.Message.ShowMessage("Katalog", $"Der Shop/Laden Typ '{this.Typ}' existiert bereits. Sie können '{this.CountMax}' vergeben");
+                    this.Typ = this.CountMax;
                     return;
                 }
 
@@ -259,7 +262,7 @@ namespace InfoBoxNET.View
                     }
 
                     this.DataSource = ds.Connection.RecordSet<List<VerkaeuferTyp>>("SELECT Id, Title, Adresse, Typ, IsAktiv, Content FROM TAB_VerkaeuferTyp").Get().Result;
-                    this.DataNotFound = (this.DataSource != null || this.DataSource?.Any() == false);
+                    this.DataFound = (this.DataSource != null || this.DataSource?.Any() == false);
                     if (pos > 0)
                     {
                         // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
@@ -276,6 +279,13 @@ namespace InfoBoxNET.View
 
                         }, System.Windows.Threading.DispatcherPriority.Background);
                     }
+
+                    if (this.DataFound == false)
+                    {
+                        this.IsAktiv = true;
+                        this.Typ = 1;
+                    }
+
                 }
             }
             catch (Exception ex)
