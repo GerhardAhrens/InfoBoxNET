@@ -327,6 +327,14 @@
 
             sqliteConnection.RecordSet<int>(createSQL).Execute();
 
+            using (SQLGenerator<KontakteView> sqlText = new SQLGenerator<KontakteView>(null))
+            {
+                createSQL = sqlText.CreateView();
+            }
+
+            sqliteConnection.RecordSet<int>(createSQL).Execute();
+
+            /* Dokumente */
             using (SQLGenerator<Dokumente> sqlText = new SQLGenerator<Dokumente>(null))
             {
                 createSQL = sqlText.CreateTable();

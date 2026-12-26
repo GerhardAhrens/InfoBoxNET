@@ -89,6 +89,18 @@ namespace InfoBoxNET.Model
         [TableColumn(SQLiteDataType.Text, 50)]
         public string Ort { get; set; }
 
+        [TableColumn(SQLiteDataType.Text, 25)]
+        public string Telefon { get; set; }
+
+        [TableColumn(SQLiteDataType.Text, 25)]
+        public string Telefax { get; set; }
+
+        [TableColumn(SQLiteDataType.Text, 50)]
+        public string EMail { get; set; }
+
+        [TableColumn(SQLiteDataType.Text, 100)]
+        public string Webseite { get; set; }
+
         [ColumnIndex("KontaktTyp","KontTyp",ListSortDirection.Ascending)]
         [TableColumn(SQLiteDataType.Integer)]
         public int KontaktTyp { get; set; }
