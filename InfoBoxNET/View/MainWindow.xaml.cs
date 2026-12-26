@@ -207,6 +207,26 @@
                         this.WorkContent = null;
                         this.WorkContent = (UserControl)Factory.Get<UserControlBase, CommandButtons>((CommandButtons)commandParam.MenuButton, commandParam);
                     }
+                    else if (button.In(CommandButtons.KontaktOverview, CommandButtons.ExportKontakt, CommandButtons.ImportExportKontakte, CommandButtons.PrintKontaktDocument))
+                    {
+                        if (App.EventAgg.IsSubscription<WindowsTitelEvent>() == true)
+                        {
+                            await App.EventAgg.PublishAsync(new WindowsTitelEvent(button.ToDescription()));
+                        }
+
+                        this.WorkContent = null;
+                        this.WorkContent = (UserControl)Factory.Get<UserControlBase, CommandButtons>((CommandButtons)commandParam.MenuButton, commandParam);
+                    }
+                    else if (button.In(CommandButtons.DokumentOverview))
+                    {
+                        if (App.EventAgg.IsSubscription<WindowsTitelEvent>() == true)
+                        {
+                            await App.EventAgg.PublishAsync(new WindowsTitelEvent(button.ToDescription()));
+                        }
+
+                        this.WorkContent = null;
+                        this.WorkContent = (UserControl)Factory.Get<UserControlBase, CommandButtons>((CommandButtons)commandParam.MenuButton, commandParam);
+                    }
                     else if (button.In(CommandButtons.CatPasswordGroup, CommandButtons.CatInventoryTypes, CommandButtons.CatKeywords,CommandButtons.CatVerkaefer, CommandButtons.CatKontaktTyp, CommandButtons.CatDokumentTyp))
                     {
                         if (App.EventAgg.IsSubscription<WindowsTitelEvent>() == true)
@@ -252,6 +272,8 @@
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatPasswordGroup, (param) => new PasswordGroupUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.InventarOverview, (param) => new InventarsUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.ImportExportInventar, (param) => new ImpExportInventarsUC((ChangeViewEventArgs)param!));
+            Factory.RegisterTransient<CommandButtons>(CommandButtons.KontaktOverview, (param) => new KontakteUC((ChangeViewEventArgs)param!));
+            Factory.RegisterTransient<CommandButtons>(CommandButtons.DokumentOverview, (param) => new DokumenteUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatInventoryTypes, (param) => new CatInventarTypUC((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatKeywords, (param) => new CatSchlagworte((ChangeViewEventArgs)param!));
             Factory.RegisterTransient<CommandButtons>(CommandButtons.CatVerkaefer, (param) => new CatSalesUC((ChangeViewEventArgs)param!));

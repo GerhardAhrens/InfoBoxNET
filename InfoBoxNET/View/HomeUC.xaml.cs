@@ -37,6 +37,8 @@ namespace InfoBoxNET.View
             this.QuitCommand = new CommandBase(commandParam => this.OnQuit(commandParam), () => true);
             this.PasswordsCommand = new CommandBase(commandParam => this.OnPasswords(commandParam), () => true);
             this.InventarCommand = new CommandBase(commandParam => this.OnInventar(commandParam), () => true);
+            this.KontaktCommand = new CommandBase(commandParam => this.OnKontakt(commandParam), () => true);
+            this.DokumentCommand = new CommandBase(commandParam => this.OnDokument(commandParam), () => true);
             this.InformationCommand = new CommandBase(commandParam => this.OnPopup(commandParam));
             this.SettingsCommand = new CommandBase(commandParam => this.OnPopup(commandParam));
             this.CloseInformationPopupCommand = new CommandBase(commandParam => this.OnPopup(commandParam));
@@ -80,6 +82,8 @@ namespace InfoBoxNET.View
         public CommandBase QuitCommand { get; private set; }
         public CommandBase PasswordsCommand { get; private set; }
         public CommandBase InventarCommand { get; private set; }
+        public CommandBase KontaktCommand { get; private set; }
+        public CommandBase DokumentCommand { get; private set; }
         public CommandBase InformationCommand { get; private set; }
         public CommandBase SettingsCommand { get; private set; }
         public CommandBase CloseInformationPopupCommand { get; private set; }
@@ -156,6 +160,36 @@ namespace InfoBoxNET.View
         private async void OnInventar(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.InventarOverview)
+            {
+                ChangeViewEventArgs args = new();
+                args.FromPage = CommandButtons.Home;
+                args.MenuButton = button;
+
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
+            }
+        }
+
+        private async void OnKontakt(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.KontaktOverview)
+            {
+                ChangeViewEventArgs args = new();
+                args.FromPage = CommandButtons.Home;
+                args.MenuButton = button;
+
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
+            }
+        }
+
+        private async void OnDokument(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.DokumentOverview)
             {
                 ChangeViewEventArgs args = new();
                 args.FromPage = CommandButtons.Home;

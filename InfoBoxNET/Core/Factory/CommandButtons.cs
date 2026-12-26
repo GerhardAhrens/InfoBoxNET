@@ -14,6 +14,8 @@
         Help = 3,
         [Description("Zurück zur vorherigen Seite")]
         GoBack = 4,
+
+        /* Passwortverwaltung */
         [Description("Passwort Verwaltung")]
         Passwords = 10,
         [Description("Import / Export Passwörter")]
@@ -26,10 +28,12 @@
         DeleteEntry = 14,
         [Description("Exportiere Passwörter")]
         ExportPasswords = 15,
-        [Description("Liste drucken")]
+        [Description("Passwortliste drucken")]
         PrintDocument = 16,
         [Description("Historie für Einträge")]
         HistoryEntry = 17,
+
+        /* Inventarverwaltung */
         [Description("Inventarverwaltung")]
         InventarOverview = 18,
         [Description("Inventar exportieren")]
@@ -42,6 +46,24 @@
         ShowInventarImage = 22,
         [Description("Anzeigen Kaufbeleg")]
         ShowPaymentImage = 23,
+
+        /* Kontaktverwaltung */
+        [Description("Kontaktverwaltung")]
+        KontaktOverview = 24,
+
+        [Description("Kontakte exportieren")]
+        ExportKontakt = 25,
+
+        [Description("Kontakte drucken")]
+        PrintKontaktDocument = 26,
+
+        [Description("Import / Export Kontakte")]
+        ImportExportKontakte = 27,
+
+        /* Dokumentenverwaltung */
+        DokumentOverview = 30,
+
+        /* Kataloge / Stammdaten */
         [Description("Katalog Passwortgruppe")]
         CatPasswordGroup = 50,
         [Description("Katalog Inventartypen")]

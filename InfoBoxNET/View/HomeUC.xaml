@@ -133,6 +133,18 @@
                 Image="{StaticResource ResourceKey=InventoryIcon}"
                 ToolTip="Übersicht Inventar" />
 
+            <UI:MenuButton
+                Command="{Binding Path=KontaktCommand}"
+                CommandParameter="{x:Static core:CommandButtons.KontaktOverview}"
+                Image="{StaticResource ResourceKey=ContactsOverviewIcon}"
+                ToolTip="Übersicht Kontakte" />
+
+            <UI:MenuButton
+                Command="{Binding Path=DokumentCommand}"
+                CommandParameter="{x:Static core:CommandButtons.DokumentOverview}"
+                Image="{StaticResource ResourceKey=DocumentsOverviewIcon}"
+                ToolTip="Übersicht Dokumente" />
+
             <UI:SplitButton
                 Height="40"
                 UI:MenuBar.Dock="Right"

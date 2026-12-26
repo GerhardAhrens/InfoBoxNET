@@ -80,6 +80,7 @@
         </UI:MenuBar>
 
         <!--#endregion Hauptmenübar-->
+        
         <UI:AdvancedTabControl
             x:Name="InventarsTabControl"
             Grid.Row="1"

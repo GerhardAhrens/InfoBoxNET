@@ -2506,6 +2506,92 @@
     </DrawingImage>
     <!--#endregion Icons für die Funktion zur Inventarverwaltung-->
 
+    <!--#region Icons für die Funktion zur Kontaktewaltung-->
+    <DrawingImage x:Key="ContactsOverviewIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Linke Person: Kopf  -->
+                <GeometryDrawing Brush="#FFBDBDBD" Geometry="M6.5,4.5 A2.5,2.5 0 1 1 6.499,4.5 Z" />
+
+                <!--  Linke Person: Körper  -->
+                <GeometryDrawing Brush="#FFBDBDBD" Geometry="M2,15 C2,11.8 3.8,10 6.5,10 C9.2,10 11,11.8 11,15 V17 H2 Z" />
+
+                <!--  Rechte Person: Kopf  -->
+                <GeometryDrawing Brush="#FFBDBDBD" Geometry="M17.5,4.5 A2.5,2.5 0 1 1 17.499,4.5 Z" />
+
+                <!--  Rechte Person: Körper  -->
+                <GeometryDrawing Brush="#FFBDBDBD" Geometry="M13,15 C13,11.8 14.8,10 17.5,10 C20.2,10 22,11.8 22,15 V17 H13 Z" />
+
+                <!--  Zentrale Person: Kopf  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M12,3 A3,3 0 1 1 11.999,3 Z" />
+
+                <!--  Zentrale Person: Körper  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M7.5,18 C7.5,13.8 9.2,12 12,12 C14.8,12 16.5,13.8 16.5,18 V21 H7.5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Kontaktliste / Übersichtslinien  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M9.5,17 H14.5 V18 H9.5 Z M10,19 H14 V19.5 H10 Z" />
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <!--#endregion Icons für die Funktion zur Kontaktewaltung-->
+
+    <!--#region Icons für die Funktion zur Dokumentenwaltung-->
+    <DrawingImage x:Key="DocumentsOverviewIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+
+                <!--  Hinteres Dokument links  -->
+                <GeometryDrawing Brush="#FFE8E8E8" Geometry="M3.5,4.5 H14 L17,7.5 V19.5 H3.5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF707070"
+                            LineJoin="Round"
+                            Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Hinteres Dokument rechts  -->
+                <GeometryDrawing Brush="#FFE8E8E8" Geometry="M10,3.5 H17 L20,6.5 V18.5 H10 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF707070"
+                            LineJoin="Round"
+                            Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Vorderes Dokument  -->
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M6.5,7 H17.5 L21,10.5 V21 H6.5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF606060"
+                            LineJoin="Round"
+                            Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+
+                <!--  Blaue Dokument-Kopfzeile  -->
+                <GeometryDrawing Brush="#FF1976D2" Geometry="M7.1,7.6 H17.2 L20.4,10.8 H7.1 Z" />
+
+                <!--  Textzeilen  -->
+                <GeometryDrawing Brush="#FF909090" Geometry="M9,13 H18.5 V14 H9 Z" />
+                <GeometryDrawing Brush="#FF909090" Geometry="M9,15.5 H18.5 V16.5 H9 Z" />
+                <GeometryDrawing Brush="#FF909090" Geometry="M9,18 H16 V19 H9 Z" />
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <!--#endregion Icons für die Funktion zur Dokumentenwaltung-->
+
     <!--#region Icons für die Katalog Verwaltung-->
     <DrawingImage x:Key="IconSaveData2">
         <DrawingImage.Drawing>

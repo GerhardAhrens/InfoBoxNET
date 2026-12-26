@@ -43,9 +43,9 @@ namespace InfoBoxNET.View
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
             this.AddEntryCommand = new CommandBase(commandParam => this.OnAddEntry(commandParam), () => true);
             this.DeleteEntryCommand = new CommandBase(commandParam => this.OnDeleteEntry(commandParam), () => true);
-            this.ExportInventarCommand = new CommandBase(commandParam => this.OnExportInventar(commandParam), () => true);
-            this.PrintInventarCommand = new CommandBase(commandParam => this.OnPrintInventar(commandParam), () => true);
-            this.ImpExportInventarCommand = new CommandBase(commandParam => this.OnImpExportInventar(commandParam), () => true);
+            this.ExportInventarCommand = new CommandBase(commandParam => this.OnExportExcel(commandParam), () => true);
+            this.PrintInventarCommand = new CommandBase(commandParam => this.OnPrint(commandParam), () => true);
+            this.ImpExportInventarCommand = new CommandBase(commandParam => this.OnImportExport(commandParam), () => true);
             this.DoubleClickEntryCommand = new CommandBase(commandParam => this.OnDoubleClickEntry(commandParam), () => true);
             this.SelectEntryCommand = new CommandBase(commandParam => this.OnSelectEntry(commandParam), () => true);
             this.SelectionTabChangedCommand = new CommandBase(commandParam => this.OnSelectionTabChanged(commandParam), () => true);
@@ -218,39 +218,7 @@ namespace InfoBoxNET.View
                 }
             }
         }
-
-        private async void OnImpExportInventar(object commandParam)
-        {
-            if (commandParam is CommandButtons button && button == CommandButtons.ImportExportInventar)
-            {
-                ChangeViewEventArgs args = new();
-                args.MenuButton = CommandButtons.ImportExportInventar;
-                args.FromPage = this.CurrentCtorArgs.MenuButton;
-                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
-                {
-                    await App.EventAgg.PublishAsync(args);
-                }
-
-            }
-        }
-
-        private async void OnPrintInventar(object commandParam)
-        {
-            if (commandParam is CommandButtons button && button == CommandButtons.PrintInventarDocument)
-            {
-                ChangeViewEventArgs args = new();
-                args.MenuButton = CommandButtons.PrintDocument;
-                args.FromPage = this.CurrentCtorArgs.MenuButton;
-                args.DataSource = this.DialogDataView;
-                args.Tag = nameof(Inventars);
-                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
-                {
-                    await App.EventAgg.PublishAsync(args);
-                }
-            }
-        }
-
-        private async void OnExportInventar(object commandParam)
+        private async void OnExportExcel(object commandParam)
         {
             if (commandParam is CommandButtons button && button == CommandButtons.ExportInventar)
             {
@@ -279,6 +247,37 @@ namespace InfoBoxNET.View
 
                     this.IsLoadingOverlay = false;
                 }
+            }
+        }
+
+        private async void OnPrint(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.PrintInventarDocument)
+            {
+                ChangeViewEventArgs args = new();
+                args.MenuButton = CommandButtons.PrintDocument;
+                args.FromPage = this.CurrentCtorArgs.MenuButton;
+                args.DataSource = this.DialogDataView;
+                args.Tag = nameof(Inventars);
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
+            }
+        }
+
+        private async void OnImportExport(object commandParam)
+        {
+            if (commandParam is CommandButtons button && button == CommandButtons.ImportExportInventar)
+            {
+                ChangeViewEventArgs args = new();
+                args.MenuButton = CommandButtons.ImportExportInventar;
+                args.FromPage = this.CurrentCtorArgs.MenuButton;
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
+
             }
         }
 
@@ -629,6 +628,5 @@ namespace InfoBoxNET.View
 
             return iconText;
         }
-
     }
 }

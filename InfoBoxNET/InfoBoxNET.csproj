@@ -53,4 +53,10 @@
     <Folder Include="View\Converter\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="View\Dokument\DokumenteUC.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
 </Project>

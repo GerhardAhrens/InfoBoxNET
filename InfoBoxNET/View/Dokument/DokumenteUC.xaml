@@ -1,0 +1,84 @@
+﻿<base:UserControlBase
+    x:Class="InfoBoxNET.View.DokumenteUC"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:UI="clr-namespace:System.Windows.Controls"
+    xmlns:base="clr-namespace:System.Windows"
+    xmlns:core="clr-namespace:InfoBoxNET.Core"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:InfoBoxNET.View"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Style x:Key="RowNumberStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Foreground" Value="Green" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="0,0,6,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid
+        x:Name="gridMain"
+        Background="WhiteSmoke"
+        ColumnDefinitions="*"
+        RowDefinitions="Auto,*">
+        <!--#region Hauptmenübar-->
+        <UI:MenuBar
+            Grid.Row="0"
+            Grid.ColumnSpan="2"
+            ButtonSpacing="5"
+            Header="Übersicht Kontakte"
+            ItemPadding="8,2"
+            ShowBorder="True">
+
+            <UI:MenuButton
+                Command="{Binding Path=GoBackCommand}"
+                CommandParameter="{x:Static core:CommandButtons.GoBack}"
+                Image="{StaticResource ResourceKey=IconGoBack}"
+                ToolTipText="Zurück zum Hauptmenü" />
+
+            <UI:MenuButton
+                Command="{Binding Path=AddEntryCommand}"
+                CommandParameter="{x:Static core:CommandButtons.AddEntry}"
+                Image="{StaticResource ResourceKey=IconAddEntry}"
+                ToolTipText="Eintrag hinzufügen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
+
+            <UI:MenuButton
+                Command="{Binding Path=DeleteEntryCommand}"
+                CommandParameter="{x:Static core:CommandButtons.DeleteEntry}"
+                Image="{StaticResource ResourceKey=IconDeleteEntry}"
+                ToolTipText="Eintrag löschen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
+
+            <UI:MenuButton
+                Command="{Binding Path=ExportInventarCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ExportInventar}"
+                Image="{StaticResource ResourceKey=IconExcel}"
+                ToolTip="Export für Passwörter/Lizenzen durchführen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
+
+            <UI:MenuButton
+                Command="{Binding Path=PrintInventarCommand}"
+                CommandParameter="{x:Static core:CommandButtons.PrintInventarDocument}"
+                Image="{StaticResource ResourceKey=IconPrintDocument}"
+                ToolTip="Liste Drucken"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
+
+            <UI:MenuButton
+                Command="{Binding Path=ImpExportInventarCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ImportExportInventar}"
+                Image="{StaticResource ResourceKey=ImportExportIcon}"
+                ToolTip="Import / Export für Inventar durchführen"
+                Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
+        </UI:MenuBar>
+
+        <!--#endregion Hauptmenübar-->
+
+    </Grid>
+</base:UserControlBase>

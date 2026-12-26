@@ -22,7 +22,6 @@ namespace InfoBoxNET.View
     using System.Windows.Controls;
 
     using InfoBoxNET.Core;
-    using InfoBoxNET.Core.Enums;
 
     /// <summary>
     /// Interaktionslogik für ImpExportInventarsUC.xaml
