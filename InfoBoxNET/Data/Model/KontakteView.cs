@@ -39,6 +39,15 @@ namespace InfoBoxNET.Model
         [ViewColumn("K.Schlagworte")]
         public string Schlagworte { get; set; }
 
+        [ViewColumn("K.Telefon")]
+        public string Telefon { get; set; }
+
+        [ViewColumn("K.EMail")]
+        public string EMail { get; set; }
+
+        [ViewColumn("K.Webseite")]
+        public string Webseite { get; set; }
+
         [ViewColumn("K.IsAktiv")]
         public bool IsAktiv { get; set; }
 
