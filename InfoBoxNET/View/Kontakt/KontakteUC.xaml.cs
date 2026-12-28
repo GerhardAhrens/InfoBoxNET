@@ -2,8 +2,11 @@
 {
     using System.ComponentModel;
     using System.Data;
+    using System.Data.SQLite;
     using System.Windows;
     using System.Windows.Controls;
+    using System.Windows.Data;
+    using System.Windows.Input;
     using System.Windows.Markup;
     using System.Windows.Media;
 
@@ -201,9 +204,53 @@
             {
                 TimeSpan t = Performance.Measure(async () =>
                 {
-                    /* Daten Laden */
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
 
+                        string sql = "SELECT * FROM [VW_Kontakte]";
+                        DataTable dataSource = ds.Connection.RecordSet<DataTable>(sql).Get().Result;
+                        if (dataSource != null)
+                        {
+                            this.DialogDataView = CollectionViewSource.GetDefaultView(dataSource);
+                        }
+                    }
                 });
+
+                if (pos > 0)
+                {
+                    // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        this.lvwMain.SelectedIndex = pos;
+
+                        var firstItem = this.lvwMain.ItemContainerGenerator.ContainerFromIndex(pos) as ListViewItem;
+                        if (firstItem != null)
+                        {
+                            firstItem.Focus();
+                            Keyboard.Focus(firstItem);
+                        }
+                    }, System.Windows.Threading.DispatcherPriority.Background);
+                }
+                else
+                {
+                    // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        this.lvwMain.SelectedIndex = 0;
+
+                        var firstItem = this.lvwMain.ItemContainerGenerator.ContainerFromIndex(0) as ListViewItem;
+                        if (firstItem != null)
+                        {
+                            firstItem.Focus();
+                            Keyboard.Focus(firstItem);
+                        }
+                    }, System.Windows.Threading.DispatcherPriority.Background);
+                }
 
                 if (App.EventAgg.IsSubscription<StatusEvent>() == true)
                 {
@@ -211,7 +258,6 @@
                 }
 
                 this.IsLoadingDetail = Visibility.Visible;
-
             }
             catch (Exception ex)
             {

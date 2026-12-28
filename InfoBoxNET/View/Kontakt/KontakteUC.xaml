@@ -80,5 +80,139 @@
 
         <!--#endregion Hauptmenübar-->
 
+        <UI:AdvancedTabControl
+            x:Name="InventarsTabControl"
+            Grid.Row="1"
+            SelectionChangedCommand="{Binding Path=SelectionTabChangedCommand}">
+            <UI:AdvancedTabControl.Resources>
+
+                <Style TargetType="{x:Type TabItem}">
+                    <!--  Fehler 1 Behebung: Das Tag-Property sauber initialisieren  -->
+                    <Setter Property="Tag" Value="" />
+
+                    <!--  Fehler 2 Behebung: Explizites Setter.Value hinzufügen  -->
+                    <Setter Property="HeaderTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <!--  Grid ist jetzt sauber innerhalb des DataTemplates gekapselt  -->
+                                <Grid Margin="2,0,2,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  Register-Beschriftung  -->
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding}" />
+
+                                    <!--  Schließen-Button  -->
+                                    <Button
+                                        Grid.Column="1"
+                                        Width="16"
+                                        Height="16"
+                                        Padding="0"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Content="×"
+                                        Cursor="Hand"
+                                        FontSize="14"
+                                        FontWeight="Bold">
+
+                                        <Button.Command>
+                                            <Binding Path="CloseTabCommand" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type UserControl}}" />
+                                        </Button.Command>
+
+                                        <Button.CommandParameter>
+                                            <Binding RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type TabItem}}" />
+                                        </Button.CommandParameter>
+
+                                        <Button.Style>
+                                            <Style TargetType="{x:Type Button}">
+                                                <Setter Property="Foreground" Value="#FF7F7F7F" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Foreground" Value="Red" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </UI:AdvancedTabControl.Resources>
+
+            <UI:AdvancedTabItem Header="Kontakte Übersicht">
+                <Grid Background="AliceBlue" RowDefinitions="Auto,*,Auto">
+                    <!--  Content for the Contacts Übersicht tab  -->
+                    <UI:FilterRow
+                        Grid.Row="0"
+                        Width="{Binding Path=ActualWidth, ElementName=lvwMain}"
+                        Height="30"
+                        Margin="10,0,0,-8"
+                        VerticalAlignment="Bottom"
+                        ListView="{Binding ElementName=lvwMain}" />
+                    <UI:AdvancedListView
+                        x:Name="lvwMain"
+                        Grid.Row="1"
+                        Margin="0,10,0,10"
+                        Background="WhiteSmoke"
+                        DoubleClickCommand="{Binding Path=DoubleClickEntryCommand}"
+                        ItemsSource="{Binding Path=DialogDataView}"
+                        RowHeight="30"
+                        RowNumberHeader="*"
+                        RowNumberTextStyle="{StaticResource ResourceKey=RowNumberStyle}"
+                        RowNumberWidth="40"
+                        SelectedItem="{Binding Path=CurrentSelectedItem, UpdateSourceTrigger=PropertyChanged}"
+                        SelectedItemChangedCommand="{Binding Path=SelectEntryCommand}"
+                        SelectionMode="Single"
+                        ShowRowNumbers="True">
+                        <!--  Columns  -->
+                        <ListView.View>
+                            <GridView>
+                                <UI:AdvancedGridViewColumn
+                                    Width="100"
+                                    DisplayMemberBinding="{Binding Path=Nachname1}"
+                                    FilterType="Text"
+                                    Header="Nachname"
+                                    ShowFilter="True"
+                                    SortMemberPath="Nachname1" />
+                                
+                                <UI:AdvancedGridViewColumn
+                                    Width="100"
+                                    DisplayMemberBinding="{Binding Path=Vorname}"
+                                    FilterType="Text"
+                                    Header="Vorname"
+                                    ShowFilter="True"
+                                    SortMemberPath="Vorname" />
+
+                            </GridView>
+                        </ListView.View>
+                    </UI:AdvancedListView>
+
+                    <UI:StatusListView
+                        Grid.Row="2"
+                        Height="20"
+                        Margin="0,-10,0,0"
+                        ListView="{Binding ElementName=lvwMain}" />
+
+                    <!--  Wird über der DataGrid dargestellt  -->
+                    <UI:LoadingOverlay
+                        Grid.Row="0"
+                        Grid.RowSpan="2"
+                        IsActived="{Binding Path=IsLoadingOverlay, UpdateSourceTrigger=PropertyChanged}"
+                        Text="Daten werden geladen..." />
+
+                </Grid>
+            </UI:AdvancedTabItem>
+        </UI:AdvancedTabControl>
+
     </Grid>
 </base:UserControlBase>
