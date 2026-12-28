@@ -11,6 +11,7 @@
     using System.Windows.Media;
 
     using InfoBoxNET.Core;
+    using InfoBoxNET.Data;
     using InfoBoxNET.Model;
 
     /// <summary>
@@ -26,8 +27,8 @@
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
             this.AddEntryCommand = new CommandBase(commandParam => this.OnAddEntry(commandParam), () => true);
             this.DeleteEntryCommand = new CommandBase(commandParam => this.OnDeleteEntry(commandParam), () => true);
-            this.ExportInventarCommand = new CommandBase(commandParam => this.OnExportExcel(commandParam), () => true);
-            this.PrintInventarCommand = new CommandBase(commandParam => this.OnPrint(commandParam), () => true);
+            this.ExportCommand = new CommandBase(commandParam => this.OnExportExcel(commandParam), () => true);
+            this.PrintCommand = new CommandBase(commandParam => this.OnPrint(commandParam), () => true);
             this.ImpExportInventarCommand = new CommandBase(commandParam => this.OnImportExport(commandParam), () => true);
             this.DoubleClickEntryCommand = new CommandBase(commandParam => this.OnDoubleClickEntry(commandParam), () => true);
             this.SelectEntryCommand = new CommandBase(commandParam => this.OnSelectEntry(commandParam), () => true);
@@ -42,8 +43,8 @@
         public CommandBase GoBackCommand { get; private set; }
         public CommandBase AddEntryCommand { get; private set; }
         public CommandBase DeleteEntryCommand { get; private set; }
-        public CommandBase ExportInventarCommand { get; private set; }
-        public CommandBase PrintInventarCommand { get; private set; }
+        public CommandBase ExportCommand { get; private set; }
+        public CommandBase PrintCommand { get; private set; }
         public CommandBase ImpExportInventarCommand { get; private set; }
         public CommandBase DoubleClickEntryCommand { get; private set; }
         public CommandBase SelectEntryCommand { get; private set; }
@@ -129,7 +130,37 @@
         {
             if (commandParam is CommandButtons button && button == CommandButtons.DeleteEntry)
             {
+                string titel = $"{this.CurrentSelectedItem["Vorname"]} {this.CurrentSelectedItem["Nachname1"]}";
+                MessageBoxResult result = Message.Question("Eintrag löschen", $"Wollen Sie den Eintrag '{titel}' löschen?");
+                if (result == MessageBoxResult.Yes)
+                {
+                    // Implement the deletion logic here
+                    using (DatabaseService ds = new DatabaseService(App.DatabasePath))
+                    {
+                        ds.OpenConnection();
+                        if (ds.Connection == null)
+                        {
+                            return;
+                        }
 
+                        Dictionary<string, object> parameterCollection = new();
+                        parameterCollection.Add("@key_Id", this.CurrentSelectedItem["Id"].ToString().ToUpper());
+                        int countDelete = ds.Connection.RecordSet<int>("SELECT COUNT(*) FROM TAB_Kontakte WHERE Id=@key_Id", parameterCollection).Get().Result;
+                        if (countDelete == 1)
+                        {
+                            int rowsAffected = ds.DeleteRows(this.CurrentSelectedItem.ToModel<Kontakte>(), $"[Id] = '{this.CurrentSelectedItem["Id"]}'");
+                            if (rowsAffected > 0)
+                            {
+                                this.LoadDataHandler();
+
+                                if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                                {
+                                    await App.EventAgg.PublishAsync(new StatusEvent($"Eintrag '{titel}' gelöscht. Bereit: {this.RowCount} Einträge"));
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -137,7 +168,31 @@
         {
             if (commandParam is CommandButtons button && button == CommandButtons.ExportKontakt)
             {
+                var dialog = new SaveFileDialog
+                {
+                    Title = "Kontake exportieren",
+                    Filter = "Excel-Datei (*.xlsx)|*.xlsx",
+                    DefaultExt = ".xlsx",
+                    AddExtension = true,
+                    FileName = $"Kontakt_{DateTime.Now:yyyyMMdd}.xlsx"
+                };
 
+                if (dialog.ShowDialog() == DialogResult.OK)
+                {
+                    this.IsLoadingOverlay = true;
+
+                    // 2. Warten, bis der Dispatcher das UI-Layout und die Container im Hintergrund gerendert hat
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+
+                        IEnumerable<Kontakte> export = this.DialogDataView.ToModels<Kontakte>().ToList();
+
+                        ExcelExportService.Export<Kontakte>(export, dialog.FileName);
+
+                    }, System.Windows.Threading.DispatcherPriority.Background);
+
+                    this.IsLoadingOverlay = false;
+                }
             }
         }
 
@@ -145,6 +200,15 @@
         {
             if (commandParam is CommandButtons button && button == CommandButtons.PrintKontaktDocument)
             {
+                ChangeViewEventArgs args = new();
+                args.MenuButton = CommandButtons.PrintDocument;
+                args.FromPage = this.CurrentCtorArgs.MenuButton;
+                args.DataSource = this.DialogDataView;
+                args.Tag = nameof(Kontakte);
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
 
             }
         }

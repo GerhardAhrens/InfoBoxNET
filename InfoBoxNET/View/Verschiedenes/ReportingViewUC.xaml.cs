@@ -139,6 +139,34 @@ namespace InfoBoxNET.View
 
                     this.Document = GenericReportBuilder.Build<Inventars>(printDoc, this.ReportSetting);
                 }
+                else if (this.CurrentCtorArgs.Tag is nameof(Kontakte))
+                {
+                    this.ReportSetting = new ReportSettings
+                    {
+                        Orientation = ReportOrientation.Landscape,
+                        PrintJobName = "Kontakte-Übersicht",
+                        HeaderFactory = (page, total) =>
+                        new StackPanel
+                        {
+                            Children =
+                                {
+                                new TextBlock {Text = "Kontakte-Übersicht", FontSize = 18, FontWeight = FontWeights.Bold},
+                                new TextBlock {Text = $"Erstellt am: {DateTime.Now:dd.MM.yyyy}"}
+                                }
+                        },
+
+                        FooterFactory = (page, total) =>
+                            new TextBlock
+                            {
+                                Text = $"Seite {page} von {total}",
+                                HorizontalAlignment = HorizontalAlignment.Right
+                            }
+                    };
+
+                    IEnumerable<Kontakte> printDoc = this.CurrentCtorArgs.DataSource.ToModels<Kontakte>();
+
+                    this.Document = GenericReportBuilder.Build<Kontakte>(printDoc, this.ReportSetting);
+                }
 
             }
             catch (Exception ex)

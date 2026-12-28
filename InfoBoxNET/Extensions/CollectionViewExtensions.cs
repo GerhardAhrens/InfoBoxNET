@@ -194,28 +194,35 @@ namespace InfoBoxNET.Core
         private static object ConvertValue(object value, Type targetType)
         {
             if (value == DBNull.Value || value == null)
+            {
                 return null;
+            }
 
             // Nullable-Typ auflösen
-            var underlyingType = Nullable.GetUnderlyingType(targetType)
-                                 ?? targetType;
+            var underlyingType = Nullable.GetUnderlyingType(targetType) ?? targetType;
 
             // Bereits passender Typ
             if (underlyingType.IsInstanceOfType(value))
+            {
                 return value;
+            }
 
             // Enum-Konvertierung
             if (underlyingType.IsEnum)
             {
                 if (value is string enumString)
+                {
                     return Enum.Parse(underlyingType, enumString, true);
+                }
 
                 return Enum.ToObject(underlyingType, value);
             }
 
             // Guid-Konvertierung
             if (underlyingType == typeof(Guid))
+            {
                 return Guid.Parse(value.ToString());
+            }
 
             // Standardkonvertierung
             return Convert.ChangeType(value, underlyingType);

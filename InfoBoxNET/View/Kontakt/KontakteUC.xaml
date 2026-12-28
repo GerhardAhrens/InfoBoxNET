@@ -57,15 +57,15 @@
                 Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
 
             <UI:MenuButton
-                Command="{Binding Path=ExportInventarCommand}"
-                CommandParameter="{x:Static core:CommandButtons.ExportInventar}"
+                Command="{Binding Path=ExportCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ExportKontakt}"
                 Image="{StaticResource ResourceKey=IconExcel}"
-                ToolTip="Export für Passwörter/Lizenzen durchführen"
+                ToolTip="Export für Kontakte durchführen"
                 Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
 
             <UI:MenuButton
-                Command="{Binding Path=PrintInventarCommand}"
-                CommandParameter="{x:Static core:CommandButtons.PrintInventarDocument}"
+                Command="{Binding Path=PrintCommand}"
+                CommandParameter="{x:Static core:CommandButtons.PrintKontaktDocument}"
                 Image="{StaticResource ResourceKey=IconPrintDocument}"
                 ToolTip="Liste Drucken"
                 Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />

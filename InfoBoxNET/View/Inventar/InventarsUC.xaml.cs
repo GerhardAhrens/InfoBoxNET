@@ -199,7 +199,7 @@ namespace InfoBoxNET.View
                         }
 
                         Dictionary<string, object> parameterCollection = new();
-                        parameterCollection.Add("@key_Id", this.CurrentSelectedItem["Id"].ToString());
+                        parameterCollection.Add("@key_Id", this.CurrentSelectedItem["Id"].ToString().ToUpper());
                         int countDelete = ds.Connection.RecordSet<int>("SELECT COUNT(*) FROM TAB_Inventar WHERE Id=@key_Id", parameterCollection).Get().Result;
                         if (countDelete == 1)
                         {
