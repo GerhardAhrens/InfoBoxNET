@@ -19,6 +19,7 @@ namespace InfoBoxNET.View
     using System.ComponentModel;
     using System.Data;
     using System.Data.SQLite;
+    using System.Diagnostics;
     using System.Windows;
     using System.Windows.Controls;
     using System.Windows.Data;
@@ -45,6 +46,7 @@ namespace InfoBoxNET.View
             WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
 
             this.GoBackCommand = new CommandBase(commandParam => this.OnGoBack(commandParam), () => true);
+            this.ContextMenuCommand = new CommandBase(commandParam => this.OnContextMenu(commandParam), () => true);
             this.AddEntryCommand = new CommandBase(commandParam => this.OnAddEntry(commandParam), () => true);
             this.DeleteEntryCommand = new CommandBase(commandParam => this.OnDeleteEntry(commandParam), () => true);
             this.ExportPasswordsCommand = new CommandBase(commandParam => this.OnExportPasswords(commandParam), () => true);
@@ -62,9 +64,54 @@ namespace InfoBoxNET.View
             this.DataContext = this;
         }
 
+        private void OnContextMenu(object commandParam)
+        {
+            if (commandParam is not ContextMenuCommandArgs args)
+            {
+                return;
+            }
+
+            if (args.IsWebColumn)
+            {
+                args.ContextMenu.Items.Clear();
+                var openItem = new MenuItem
+                {
+                    Header = "URL öffnen",
+                    Command = new RelayCommand(() =>
+                    {
+                        if (TryNormalizeUrl(args.WebUrl, out Uri uri))
+                        {
+                            Process.Start(new ProcessStartInfo
+                            {
+                                FileName = uri.AbsoluteUri,
+                                UseShellExecute = true
+                            });
+                        }
+                    })
+                };
+
+                var copyItem = new MenuItem
+                {
+                    Header = "URL kopieren",
+                    Command = new RelayCommand(() =>
+                    {
+                        Clipboard.SetText(args.WebUrl!);
+                    })
+                };
+
+                args.ContextMenu.Items.Add(openItem);
+                args.ContextMenu.Items.Add(copyItem);
+            }
+            else
+            {
+                // Hier bleibt deine bisherige Menüerzeugung erhalten.
+            }
+        }
+
 
         #region Properties
         public CommandBase GoBackCommand { get; private set; }
+        public CommandBase ContextMenuCommand { get; private set; }
         public CommandBase AddEntryCommand { get; private set; }
         public CommandBase DeleteEntryCommand { get; private set; }
         public CommandBase ExportPasswordsCommand { get; private set; }
@@ -1703,6 +1750,28 @@ namespace InfoBoxNET.View
             }
 
             return iconText;
+        }
+
+        private static bool TryNormalizeUrl(string input, out Uri uri)
+        {
+            uri = null;
+
+            if (string.IsNullOrWhiteSpace(input))
+                return false;
+
+            input = input.Trim();
+
+            // Falls kein Schema vorhanden ist, HTTPS ergänzen.
+            if (!input.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !input.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                input = $"https://{input}";
+            }
+
+            return Uri.TryCreate(input, UriKind.Absolute, out uri) &&
+                   (uri.Scheme == Uri.UriSchemeHttp ||
+                    uri.Scheme == Uri.UriSchemeHttps) &&
+                   !string.IsNullOrWhiteSpace(uri.Host);
         }
     }
 }

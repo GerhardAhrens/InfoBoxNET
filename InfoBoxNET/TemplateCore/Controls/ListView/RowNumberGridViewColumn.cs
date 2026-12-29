@@ -1,7 +1,5 @@
-﻿namespace MinimalWPF_TAB.TemplateCore.Controls.ListView
+﻿namespace System.Windows.Controls
 {
-    using System.Windows.Controls;
-
     internal sealed class RowNumberGridViewColumn : AdvancedGridViewColumn
     {
         public RowNumberGridViewColumn()

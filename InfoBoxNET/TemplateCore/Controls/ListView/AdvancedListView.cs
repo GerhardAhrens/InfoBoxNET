@@ -8,14 +8,14 @@
     using System.Windows.Input;
     using System.Windows.Media;
 
-    using MinimalWPF_TAB.TemplateCore.Controls.ListView;
-
     public class AdvancedListView : ListView
     {
         private readonly SortingManager _sortingManager;
         private readonly FilterManager _filterManager;
         private RowNumberGridViewColumn _rowNumberColumn;
-        private bool _rowNumberInitialized;
+        private Point _rightClickPosition;
+        private ListViewItem _rightClickedRow;
+        private GridViewColumn _rightClickedColumn; private bool _rowNumberInitialized;
         private DataTemplate _rowNumberTemplate;
 
         public event EventHandler FilterChanged;
@@ -28,13 +28,19 @@
 
         public AdvancedListView()
         {
-            this._sortingManager = new SortingManager(this);
-            this._filterManager = new FilterManager(this);
+            _sortingManager = new SortingManager(this);
+            _filterManager = new FilterManager(this);
 
             AddHandler(GridViewColumnHeader.ClickEvent, new RoutedEventHandler(OnColumnHeaderClick));
+            AddHandler(UIElement.PreviewMouseRightButtonDownEvent, new MouseButtonEventHandler(OnPreviewMouseRightButtonDown), true);
+
+            // ContextMenu einmalig erzeugen.
+            ContextMenu = new ContextMenu();
+
+            // Event direkt registrieren.
+            ContextMenu.Opened += ContextMenu_Opened;
 
             MouseDoubleClick += AdvancedListView_MouseDoubleClick;
-            Loaded += AdvancedListView_Loaded;
         }
 
         public bool IsFilterActive => _filterManager.IsFilterActive;
@@ -281,22 +287,6 @@
         }
         #endregion Zeilenhöhe für alle Columns festlegen
 
-        private void AdvancedListView_Loaded(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                if (ContextMenu != null)
-                {
-                    ContextMenu.Opened -= ContextMenu_Opened;
-                    ContextMenu.Opened += ContextMenu_Opened;
-                }
-            }
-            catch (Exception ex)
-            {
-                string errorText = ex.Message;
-                throw;
-            }
-        }
 
         protected override void OnItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
         {
@@ -319,24 +309,95 @@
             this.RegisterColumns();
         }
 
+        private void OnPreviewMouseRightButtonDown(object sender,MouseButtonEventArgs e)
+        {
+            _rightClickPosition = e.GetPosition(this);
+
+            _rightClickedRow = null;
+            _rightClickedColumn = null;
+
+            if (View is not GridView gridView)
+                return;
+
+            DependencyObject current = VisualTreeHelper.HitTest(this, _rightClickPosition)?.VisualHit;
+
+            GridViewRowPresenter rowPresenter = null;
+
+            while (current != null && current != this)
+            {
+                if (current is ListViewItem item)
+                    _rightClickedRow = item;
+
+                if (current is GridViewRowPresenter presenter)
+                    rowPresenter = presenter;
+
+                current = VisualTreeHelper.GetParent(current);
+            }
+
+            if (rowPresenter == null)
+                return;
+
+            Point position = TranslatePoint(
+                _rightClickPosition,
+                rowPresenter);
+
+            double x = position.X;
+
+            foreach (GridViewColumn column in gridView.Columns)
+            {
+                double width = column.ActualWidth;
+
+                if (x >= 0 && x < width)
+                {
+                    _rightClickedColumn = column;
+                    break;
+                }
+
+                x -= width;
+            }
+        }
+
         private void ContextMenu_Opened(object sender, RoutedEventArgs e)
         {
             if (ContextMenuCommand == null)
                 return;
 
             if (sender is not ContextMenu menu)
-            {
                 return;
+
+            object clickedItem = null;
+
+            if (_rightClickedRow != null)
+            {
+                clickedItem = ItemContainerGenerator.ItemFromContainer(_rightClickedRow);
+            }
+
+            string webUrl = null;
+
+            if (_rightClickedColumn is AdvancedWebColumn webColumn)
+            {
+                webUrl = webColumn.GetUrl(clickedItem);
             }
 
             var args = new ContextMenuCommandArgs
             {
                 ListView = this,
                 ContextMenu = menu,
+
                 SelectedItem = SelectedItem,
                 SelectedIndex = SelectedIndex,
-                MousePosition = Mouse.GetPosition(this),
-                ClickedElement = menu.PlacementTarget as FrameworkElement
+
+                MousePosition = _rightClickPosition,
+                ClickedElement = menu.PlacementTarget as FrameworkElement,
+
+                ClickedItem = clickedItem,
+                ClickedColumn = _rightClickedColumn,
+
+                ClickedColumnIndex = View is GridView gridView
+                    ? gridView.Columns.IndexOf(_rightClickedColumn)
+                    : -1,
+
+                WebUrl = webUrl
             };
 
             if (ContextMenuCommand.CanExecute(args))
@@ -591,5 +652,19 @@
         public FrameworkElement ClickedElement { get; init; }
 
         public Point MousePosition { get; init; }
+
+        // Tatsächlich angeklickter Datensatz
+        public object ClickedItem { get; init; }
+
+        // Tatsächlich angeklickte Spalte
+        public GridViewColumn ClickedColumn { get; init; }
+
+        public int ClickedColumnIndex { get; init; } = -1;
+
+        // URL, sofern eine AdvancedWebColumn angeklickt wurde
+        public string WebUrl { get; init; }
+
+        // Prüft, ob eine AdvancedWebColumn mit gültiger URL angeklickt wurde
+        public bool IsWebColumn => ClickedColumn is AdvancedWebColumn && !string.IsNullOrWhiteSpace(WebUrl);
     }
 }
