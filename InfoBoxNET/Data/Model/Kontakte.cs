@@ -99,7 +99,7 @@ namespace InfoBoxNET.Model
         public string EMail { get; set; }
 
         [TableColumn(SQLiteDataType.Text, 100)]
-        public string Webseite { get; set; }
+        public string Website { get; set; }
 
         [ColumnIndex("KontaktTyp","KontTyp",ListSortDirection.Ascending)]
         [TableColumn(SQLiteDataType.Integer)]

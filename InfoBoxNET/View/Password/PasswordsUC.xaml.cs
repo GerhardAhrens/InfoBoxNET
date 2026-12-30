@@ -64,51 +64,6 @@ namespace InfoBoxNET.View
             this.DataContext = this;
         }
 
-        private void OnContextMenu(object commandParam)
-        {
-            if (commandParam is not ContextMenuCommandArgs args)
-            {
-                return;
-            }
-
-            if (args.IsWebColumn)
-            {
-                args.ContextMenu.Items.Clear();
-                var openItem = new MenuItem
-                {
-                    Header = "URL öffnen",
-                    Command = new RelayCommand(() =>
-                    {
-                        if (TryNormalizeUrl(args.WebUrl, out Uri uri))
-                        {
-                            Process.Start(new ProcessStartInfo
-                            {
-                                FileName = uri.AbsoluteUri,
-                                UseShellExecute = true
-                            });
-                        }
-                    })
-                };
-
-                var copyItem = new MenuItem
-                {
-                    Header = "URL kopieren",
-                    Command = new RelayCommand(() =>
-                    {
-                        Clipboard.SetText(args.WebUrl!);
-                    })
-                };
-
-                args.ContextMenu.Items.Add(openItem);
-                args.ContextMenu.Items.Add(copyItem);
-            }
-            else
-            {
-                // Hier bleibt deine bisherige Menüerzeugung erhalten.
-            }
-        }
-
-
         #region Properties
         public CommandBase GoBackCommand { get; private set; }
         public CommandBase ContextMenuCommand { get; private set; }
@@ -226,6 +181,50 @@ namespace InfoBoxNET.View
                         await App.EventAgg.PublishAsync(args);
                     }
                 }
+            }
+        }
+
+        private void OnContextMenu(object commandParam)
+        {
+            if (commandParam is not ContextMenuCommandArgs args)
+            {
+                return;
+            }
+
+            if (args.IsWebColumn)
+            {
+                args.ContextMenu.Items.Clear();
+                var openItem = new MenuItem
+                {
+                    Header = "URL öffnen",
+                    Command = new RelayCommand(() =>
+                    {
+                        if (TryNormalizeUrl(args.WebUrl, out Uri uri))
+                        {
+                            Process.Start(new ProcessStartInfo
+                            {
+                                FileName = uri.AbsoluteUri,
+                                UseShellExecute = true
+                            });
+                        }
+                    })
+                };
+
+                var copyItem = new MenuItem
+                {
+                    Header = "URL kopieren",
+                    Command = new RelayCommand(() =>
+                    {
+                        Clipboard.SetText(args.WebUrl!);
+                    })
+                };
+
+                args.ContextMenu.Items.Add(openItem);
+                args.ContextMenu.Items.Add(copyItem);
+            }
+            else
+            {
+                // Hier bleibt deine bisherige Menüerzeugung erhalten.
             }
         }
 

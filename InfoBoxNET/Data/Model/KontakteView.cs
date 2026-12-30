@@ -45,8 +45,14 @@ namespace InfoBoxNET.Model
         [ViewColumn("K.EMail")]
         public string EMail { get; set; }
 
-        [ViewColumn("K.Webseite")]
-        public string Webseite { get; set; }
+        [ViewColumn("K.Website")]
+        public string Website { get; set; }
+
+        [ViewColumn("K.Postleitzahl")]
+        public string Postleitzahl { get; set; }
+
+        [ViewColumn("K.Ort")]
+        public string Ort { get; set; }
 
         [ViewColumn("K.IsAktiv")]
         public bool IsAktiv { get; set; }

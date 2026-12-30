@@ -159,11 +159,13 @@
                         Margin="10,0,0,-8"
                         VerticalAlignment="Bottom"
                         ListView="{Binding ElementName=lvwMain}" />
+
                     <UI:AdvancedListView
                         x:Name="lvwMain"
                         Grid.Row="1"
                         Margin="0,10,0,10"
                         Background="WhiteSmoke"
+                        ContextMenuCommand="{Binding Path=ContextMenuCommand}"
                         DoubleClickCommand="{Binding Path=DoubleClickEntryCommand}"
                         ItemsSource="{Binding Path=DialogDataView}"
                         RowHeight="30"
@@ -178,21 +180,51 @@
                         <ListView.View>
                             <GridView>
                                 <UI:AdvancedGridViewColumn
-                                    Width="100"
+                                    Width="150"
                                     DisplayMemberBinding="{Binding Path=Nachname1}"
                                     FilterType="Text"
                                     Header="Nachname"
                                     ShowFilter="True"
                                     SortMemberPath="Nachname1" />
-                                
+
                                 <UI:AdvancedGridViewColumn
-                                    Width="100"
+                                    Width="150"
                                     DisplayMemberBinding="{Binding Path=Vorname}"
                                     FilterType="Text"
                                     Header="Vorname"
                                     ShowFilter="True"
                                     SortMemberPath="Vorname" />
 
+                                <UI:AdvancedGridViewColumn
+                                    Width="80"
+                                    DisplayMemberBinding="{Binding Path=Postleitzahl}"
+                                    FilterType="Number"
+                                    Header="Postleitzahl"
+                                    ShowFilter="True"
+                                    SortMemberPath="Postleitzahl" />
+
+                                <UI:AdvancedGridViewColumn
+                                    Width="150"
+                                    DisplayMemberBinding="{Binding Path=Ort}"
+                                    FilterType="Number"
+                                    Header="Ort"
+                                    ShowFilter="True"
+                                    SortMemberPath="Ort" />
+
+                                <UI:AdvancedWebColumn Header="Website" WebBinding="{Binding Path=Website}" />
+
+                                <UI:AdvancedGridViewColumn
+                                    Width="100"
+                                    DisplayMemberBinding="{Binding Path=Telefon}"
+                                    FilterType="Text"
+                                    Header="Telefon"
+                                    ShowFilter="True"
+                                    SortMemberPath="Telefon" />
+
+                                <UI:AdvancedMailColumn
+                                    Width="200"
+                                    MailBinding="{Binding Path=EMail}"
+                                    Header="EMail" />
                             </GridView>
                         </ListView.View>
                     </UI:AdvancedListView>

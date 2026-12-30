@@ -379,6 +379,13 @@
                 webUrl = webColumn.GetUrl(clickedItem);
             }
 
+            string emailAddress = null;
+
+            if (_rightClickedColumn is AdvancedMailColumn mailColumn)
+            {
+                emailAddress = mailColumn.GetEmail(clickedItem);
+            }
+
             var args = new ContextMenuCommandArgs
             {
                 ListView = this,
@@ -393,11 +400,11 @@
                 ClickedItem = clickedItem,
                 ClickedColumn = _rightClickedColumn,
 
-                ClickedColumnIndex = View is GridView gridView
-                    ? gridView.Columns.IndexOf(_rightClickedColumn)
-                    : -1,
+                ClickedColumnIndex = View is GridView gridView ? gridView.Columns.IndexOf(_rightClickedColumn) : -1,
 
-                WebUrl = webUrl
+                WebUrl = webUrl,
+
+                EmailAddress = emailAddress
             };
 
             if (ContextMenuCommand.CanExecute(args))
@@ -666,5 +673,9 @@
 
         // Prüft, ob eine AdvancedWebColumn mit gültiger URL angeklickt wurde
         public bool IsWebColumn => ClickedColumn is AdvancedWebColumn && !string.IsNullOrWhiteSpace(WebUrl);
+
+        public string EmailAddress { get; init; }
+
+        public bool IsMailColumn => ClickedColumn is AdvancedMailColumn && !string.IsNullOrWhiteSpace(EmailAddress);
     }
 }
