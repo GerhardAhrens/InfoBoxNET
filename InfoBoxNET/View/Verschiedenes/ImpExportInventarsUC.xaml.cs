@@ -22,6 +22,7 @@ namespace InfoBoxNET.View
     using System.Windows.Controls;
 
     using InfoBoxNET.Core;
+    using InfoBoxNET.Model;
 
     /// <summary>
     /// Interaktionslogik für ImpExportInventarsUC.xaml
@@ -161,6 +162,7 @@ namespace InfoBoxNET.View
         private void ExportAllRows(string folder)
         {
             string exportSyncFile = string.Empty;
+            int countExport = 0;
 
             try
             {
@@ -188,6 +190,7 @@ namespace InfoBoxNET.View
                     if (invTyp != null && invTyp.Count > 0)
                     {
                         invTyp.ToJson<Model.InventarTyp>(exportSyncFile);
+                        countExport = invTyp.Count;
                     }
                 }
 
@@ -210,6 +213,7 @@ namespace InfoBoxNET.View
                     if (invTyp != null && invTyp.Count > 0)
                     {
                         invTyp.ToJson<Model.VerkaeuferTyp>(exportSyncFile);
+                        countExport = invTyp.Count;
                     }
                 }
 
@@ -232,6 +236,7 @@ namespace InfoBoxNET.View
                     if (schlagwoerters != null && schlagwoerters.Count > 0)
                     {
                         schlagwoerters.ToJson<Model.Schlagwoerter>(exportSyncFile);
+                        countExport = schlagwoerters.Count;
                     }
                 }
 
@@ -254,12 +259,18 @@ namespace InfoBoxNET.View
                     if (inventar != null && inventar.Count > 0)
                     {
                         inventar.ToJson<Model.Inventars>(exportSyncFile);
+                        countExport = inventar.Count;
                     }
                 }
 
                 this.ProgressValue = 100;
                 Thread.Sleep(500);
                 App.DoEvents();
+
+                if (countExport == 0)
+                {
+                    this.Message.Hinweis("Export", "Es sind keine Daten zum exportieren vorhanden.");
+                }
             }
             catch (Exception ex)
             {
@@ -270,6 +281,7 @@ namespace InfoBoxNET.View
         private void ImportAllRows(string folder)
         {
             string importSyncFile = string.Empty;
+            int countImport = 0;
 
             try
             {
@@ -279,6 +291,12 @@ namespace InfoBoxNET.View
                 }
 
                 importSyncFile = $"{this.ImportFolder}\\InventarTyp.inv";
+                if (File.Exists(importSyncFile) == false)
+                {
+                    this.Message.Hinweis("Import", $"Es sind keine Daten zum importieren vorhanden. Die Importdatei {importSyncFile} ist nicht vorhanden.");
+                    return;
+                }
+
                 string jsonText = File.ReadAllText(importSyncFile);
                 List<InfoBoxNET.Model.InventarTyp> importInventarTyp = jsonText.JsonToList<InfoBoxNET.Model.InventarTyp>();
                 if (importInventarTyp != null && importInventarTyp.Count > 0)
@@ -310,9 +328,17 @@ namespace InfoBoxNET.View
                             }
                         }
                     }
+
+                    countImport = importInventarTyp.Count;
                 }
 
                 importSyncFile = $"{this.ImportFolder}\\VerkaeuferTyp.inv";
+                if (File.Exists(importSyncFile) == false)
+                {
+                    this.Message.Hinweis("Import", $"Es sind keine Daten zum importieren vorhanden. Die Importdatei {importSyncFile} ist nicht vorhanden.");
+                    return;
+                }
+
                 jsonText = File.ReadAllText(importSyncFile);
                 List<InfoBoxNET.Model.VerkaeuferTyp> importVerkaeuferTyp = jsonText.JsonToList<InfoBoxNET.Model.VerkaeuferTyp>();
                 if (importVerkaeuferTyp != null && importVerkaeuferTyp.Count > 0)
@@ -344,9 +370,17 @@ namespace InfoBoxNET.View
                             }
                         }
                     }
+
+                    countImport = importVerkaeuferTyp.Count;
                 }
 
                 importSyncFile = $"{this.ImportFolder}\\Schlagwoerter.inv";
+                if (File.Exists(importSyncFile) == false)
+                {
+                    this.Message.Hinweis("Import", $"Es sind keine Daten zum importieren vorhanden. Die Importdatei {importSyncFile} ist nicht vorhanden.");
+                    return;
+                }
+
                 jsonText = File.ReadAllText(importSyncFile);
                 List<InfoBoxNET.Model.Schlagwoerter> importSchlagwoerter = jsonText.JsonToList<InfoBoxNET.Model.Schlagwoerter>();
                 if (importSchlagwoerter != null && importSchlagwoerter.Count > 0)
@@ -378,9 +412,17 @@ namespace InfoBoxNET.View
                             }
                         }
                     }
+
+                    countImport = importSchlagwoerter.Count;
                 }
 
                 importSyncFile = $"{this.ImportFolder}\\Inventars.inv";
+                if (File.Exists(importSyncFile) == false)
+                {
+                    this.Message.Hinweis("Import", $"Es sind keine Daten zum importieren vorhanden. Die Importdatei {importSyncFile} ist nicht vorhanden.");
+                    return;
+                }
+ 
                 jsonText = File.ReadAllText(importSyncFile);
                 List<InfoBoxNET.Model.Inventars> importInventars = jsonText.JsonToList<InfoBoxNET.Model.Inventars>();
                 if (importInventars != null && importInventars.Count > 0)
@@ -412,6 +454,13 @@ namespace InfoBoxNET.View
                             }
                         }
                     }
+
+                    countImport = importInventars.Count;
+                    if (countImport == 0)
+                    {
+                        this.Message.Hinweis("Import", "Es sind keine Daten zum importieren vorhanden.");
+                    }
+
                 }
 
                 this.ProgressValue = 100;
