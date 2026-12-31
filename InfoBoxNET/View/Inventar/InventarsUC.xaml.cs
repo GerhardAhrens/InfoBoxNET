@@ -222,6 +222,12 @@ namespace InfoBoxNET.View
         {
             if (commandParam is CommandButtons button && button == CommandButtons.ExportInventar)
             {
+                if (this.RowCount == 0)
+                {
+                    this.Message.Hinweis("Excel Export", "Keine Daten zum exportieren vorhanden.");
+                    return;
+                }
+
                 var dialog = new SaveFileDialog
                 {
                     Title = "Inventar exportieren",
@@ -254,6 +260,12 @@ namespace InfoBoxNET.View
         {
             if (commandParam is CommandButtons button && button == CommandButtons.PrintInventarDocument)
             {
+                if (this.RowCount == 0)
+                {
+                    this.Message.Hinweis("Drucken", "Keine Daten zum drucken vorhanden.");
+                    return;
+                }
+
                 ChangeViewEventArgs args = new();
                 args.MenuButton = CommandButtons.PrintDocument;
                 args.FromPage = this.CurrentCtorArgs.MenuButton;
@@ -516,9 +528,11 @@ namespace InfoBoxNET.View
                     }, System.Windows.Threading.DispatcherPriority.Background);
                 }
 
+                this.RowCount = this.DialogDataView?.Cast<DataRowView>().Count() ?? 0;
+
                 if (App.EventAgg.IsSubscription<StatusEvent>() == true)
                 {
-                    await App.EventAgg.PublishAsync(new StatusEvent($"Bereit; {t.TotalMilliseconds:N1} ms"));
+                    await App.EventAgg.PublishAsync(new StatusEvent($"Bereit: {this.RowCount} Einträge; {t.TotalMilliseconds:N1} ms"));
                 }
 
                 this.IsLoadingDetail = Visibility.Visible;

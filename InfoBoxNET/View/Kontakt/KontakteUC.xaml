@@ -71,17 +71,17 @@
                 Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
 
             <UI:MenuButton
-                Command="{Binding Path=ImpExportInventarCommand}"
-                CommandParameter="{x:Static core:CommandButtons.ImportExportInventar}"
+                Command="{Binding Path=ImpExportKontakteCommand}"
+                CommandParameter="{x:Static core:CommandButtons.ImportExportKontakte}"
                 Image="{StaticResource ResourceKey=ImportExportIcon}"
-                ToolTip="Import / Export für Inventar durchführen"
+                ToolTip="Import / Export für Kontakte durchführen"
                 Visibility="{Binding Path=IsLoadingDetail, UpdateSourceTrigger=PropertyChanged}" />
         </UI:MenuBar>
 
         <!--#endregion Hauptmenübar-->
 
         <UI:AdvancedTabControl
-            x:Name="InventarsTabControl"
+            x:Name="KontakteTabControl"
             Grid.Row="1"
             SelectionChangedCommand="{Binding Path=SelectionTabChangedCommand}">
             <UI:AdvancedTabControl.Resources>
@@ -223,8 +223,8 @@
 
                                 <UI:AdvancedMailColumn
                                     Width="200"
-                                    MailBinding="{Binding Path=EMail}"
-                                    Header="EMail" />
+                                    Header="EMail"
+                                    MailBinding="{Binding Path=EMail}" />
                             </GridView>
                         </ListView.View>
                     </UI:AdvancedListView>

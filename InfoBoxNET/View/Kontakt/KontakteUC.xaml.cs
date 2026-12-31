@@ -14,6 +14,7 @@
     using InfoBoxNET.Core;
     using InfoBoxNET.Data;
     using InfoBoxNET.Model;
+    using InfoBoxNET.View.Kontakt;
 
     /// <summary>
     /// Interaktionslogik für KontakteUC.xaml
@@ -31,7 +32,7 @@
             this.DeleteEntryCommand = new CommandBase(commandParam => this.OnDeleteEntry(commandParam), () => true);
             this.ExportCommand = new CommandBase(commandParam => this.OnExportExcel(commandParam), () => true);
             this.PrintCommand = new CommandBase(commandParam => this.OnPrint(commandParam), () => true);
-            this.ImpExportInventarCommand = new CommandBase(commandParam => this.OnImportExport(commandParam), () => true);
+            this.ImpExportKontakteCommand = new CommandBase(commandParam => this.OnImportExport(commandParam), () => true);
             this.DoubleClickEntryCommand = new CommandBase(commandParam => this.OnDoubleClickEntry(commandParam), () => true);
             this.SelectEntryCommand = new CommandBase(commandParam => this.OnSelectEntry(commandParam), () => true);
             this.SelectionTabChangedCommand = new CommandBase(commandParam => this.OnSelectionTabChanged(commandParam), () => true);
@@ -48,7 +49,7 @@
         public CommandBase DeleteEntryCommand { get; private set; }
         public CommandBase ExportCommand { get; private set; }
         public CommandBase PrintCommand { get; private set; }
-        public CommandBase ImpExportInventarCommand { get; private set; }
+        public CommandBase ImpExportKontakteCommand { get; private set; }
         public CommandBase DoubleClickEntryCommand { get; private set; }
         public CommandBase SelectEntryCommand { get; private set; }
         public CommandBase SelectionTabChangedCommand { get; private set; }
@@ -288,6 +289,12 @@
         {
             if (commandParam is CommandButtons button && button == CommandButtons.ExportKontakt)
             {
+                if (this.RowCount == 0)
+                {
+                    this.Message.Hinweis("Excel Export", "Keine Daten zum exportieren vorhanden.");
+                    return;
+                }
+
                 var dialog = new SaveFileDialog
                 {
                     Title = "Kontake exportieren",
@@ -320,9 +327,15 @@
         {
             if (commandParam is CommandButtons button && button == CommandButtons.PrintKontaktDocument)
             {
+                if (this.RowCount == 0)
+                {
+                    this.Message.Hinweis("Drucken", "Keine Daten zum drucken vorhanden.");
+                    return;
+                }
+
                 ChangeViewEventArgs args = new();
                 args.MenuButton = CommandButtons.PrintDocument;
-                args.FromPage = this.CurrentCtorArgs.MenuButton;
+                args.FromPage = CommandButtons.KontaktOverview;
                 args.DataSource = this.DialogDataView;
                 args.Tag = nameof(Kontakte);
                 if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
@@ -336,7 +349,13 @@
         {
             if (commandParam is CommandButtons button && button == CommandButtons.ImportExportKontakte)
             {
-
+                ChangeViewEventArgs args = new();
+                args.MenuButton = CommandButtons.ImportExportKontakte;
+                args.FromPage = this.CurrentCtorArgs.MenuButton;
+                if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
+                {
+                    await App.EventAgg.PublishAsync(args);
+                }
             }
         }
 
@@ -352,7 +371,28 @@
         {
             if (commandParam != null && commandParam is DataRowView kontakte)
             {
+                this.IsLoadingDetail = Visibility.Collapsed;
+                AdvancedTabItem kontaktTab = new AdvancedTabItem()
+                {
+                    Header = $"Eintrag [{kontakte["Nachname1"]}]",
+                    HeaderImage = CreateDrawingImageFromString(IconTyp.Kontakt),
+                };
 
+                kontaktTab.Name = CommandButtons.KontaktOverview.ToString();
+                bool isTabFound = this.KontakteTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == kontaktTab.Header.ToString());
+                if (isTabFound == false)
+                {
+                    Kontakte inv = this.CurrentSelectedItem.ToModel<Kontakte>();
+                    kontaktTab.Content = new KontaktDetailUC(inv, DataRowAction.Change);
+                    this.KontakteTabControl.Items.Add(kontaktTab);
+
+                    if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                    {
+                        await App.EventAgg.PublishAsync(new StatusEvent($"Bereit"));
+                    }
+                }
+
+                this.KontakteTabControl.SelectedItem = kontaktTab;
             }
         }
 
@@ -436,9 +476,11 @@
                     }, System.Windows.Threading.DispatcherPriority.Background);
                 }
 
+                this.RowCount = this.DialogDataView?.Cast<DataRowView>().Count() ?? 0;
+
                 if (App.EventAgg.IsSubscription<StatusEvent>() == true)
                 {
-                    await App.EventAgg.PublishAsync(new StatusEvent($"Bereit; {t.TotalMilliseconds:N1} ms"));
+                    await App.EventAgg.PublishAsync(new StatusEvent($"Bereit: {this.RowCount} Einträge; {t.TotalMilliseconds:N1} ms"));
                 }
 
                 this.IsLoadingDetail = Visibility.Visible;

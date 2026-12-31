@@ -32,7 +32,6 @@
 
             this.CurrentRow = rowView;
             this.RowAction = rowAction;
-            this.Background = System.Windows.Media.Brushes.LightBlue;
 
             this.DataContext = this;
         }

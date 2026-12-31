@@ -193,7 +193,7 @@ namespace InfoBoxNET.View
                     ReportViewer.Document = null;
 
                     ChangeViewEventArgs args = new();
-                    args.MenuButton = CommandButtons.Passwords;
+                    args.MenuButton = this.CurrentCtorArgs.FromPage;
                     args.FromPage = this.CurrentCtorArgs.MenuButton;
                     if (App.EventAgg.IsSubscription<ChangeViewEventArgs>() == true)
                     {
