@@ -1,6 +1,7 @@
 ﻿namespace InfoBoxNET.View.Kontakt
 {
     using System.Collections.ObjectModel;
+    using System.ComponentModel;
     using System.Data;
     using System.Windows;
     using System.Windows.Controls;
@@ -16,6 +17,7 @@
         public KontaktDetailUC(Kontakte rowView, DataRowAction rowAction = DataRowAction.Change)
         {
             this.InitializeComponent();
+            WeakEventManager<UserControl, RoutedEventArgs>.AddHandler(this, "Loaded", this.OnLoaded);
 
             this.CurrentRow = rowView;
             this.RowAction = rowAction;
@@ -24,6 +26,18 @@
         }
 
         #region Properties
+
+        public Dictionary<string,string> AnredeSource
+        {
+            get => base.GetValue<Dictionary<string,string>>();
+            set => base.SetValue(value);
+        }
+
+        public string SelectedAnrede
+        {
+            get => base.GetValue<string>();
+            set => base.SetValue(value);
+        }
 
         public IEnumerable<KontaktTyp> KontaktTypSource
         {
@@ -75,5 +89,22 @@
 
 
         #endregion Properties
+
+        #region Windows Events
+
+        private async void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            if ((bool)(DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject)).DefaultValue) == false)
+            {
+                this.AnredeSource = new Dictionary<string, string>
+                {
+                    { "Herr", "Herr" },
+                    { "Frau", "Frau" },
+                    { "Firma", "Firma" }
+                };
+            }
+        }
+        #endregion Windows Events
+
     }
 }

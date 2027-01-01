@@ -17,9 +17,29 @@
             Background="Transparent"
             ColumnDefinitions="*,330"
             RowDefinitions="Auto,Auto,Auto,Auto,Auto, Auto,Auto,Auto,Auto,*">
+            <UI:IconComboBox
+                x:Name="KontaktTypField"
+                Grid.Row="0"
+                Grid.Column="0"
+                Width="200"
+                Height="30"
+                Margin="0,5,0,0"
+                HorizontalAlignment="Left"
+                DisplayMemberPath="Value"
+                Icon="{StaticResource ResourceKey=IconPageHeader}"
+                IconBackground="White"
+                IsEditable="False"
+                ItemsSource="{Binding Path=AnredeSource}"
+                KeyboardNavigation.IsTabStop="True"
+                KeyboardNavigation.TabIndex="1"
+                SelectedValue="{Binding Path=SelectedAnrede, UpdateSourceTrigger=PropertyChanged}"
+                SelectedValuePath="Key"
+                ToolTip="Anrede auswählen"
+                WaterText="Anrede auswählen" />
+
             <UI:IconTextBox
                 x:Name="TitelField"
-                Grid.Row="0"
+                Grid.Row="1"
                 Grid.Column="0"
                 Height="30"
                 Margin="0,5,0,0"
@@ -28,8 +48,8 @@
                 KeyboardNavigation.IsTabStop="True"
                 KeyboardNavigation.TabIndex="1"
                 Text="{Binding Path=CurrentRow.Title, UpdateSourceTrigger=PropertyChanged}"
-                ToolTip="Titel eingeben"
-                Watermark="Inventartitel" />
+                ToolTip="Vorname eingeben"
+                Watermark="Vorname" />
 
         </Grid>
     </ScrollViewer>

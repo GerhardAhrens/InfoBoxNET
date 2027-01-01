@@ -161,7 +161,7 @@
                     HorizontalAlignment="Left"
                     VerticalAlignment="Center"
                     FontSize="14"
-                    FontWeight="Bold"
+                    FontWeight="Normal"
                     Foreground="{Binding WatermarkForeground, ElementName=Root}"
                     IsHitTestVisible="False"
                     Text="{Binding Watermark, ElementName=Root}"

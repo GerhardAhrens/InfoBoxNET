@@ -243,7 +243,65 @@
         {
             if (commandParam != null && commandParam is CommandButtons button && button == CommandButtons.AddEntry)
             {
+                this.IsLoadingDetail = Visibility.Collapsed;
 
+                AdvancedTabItem kontaktTab = new AdvancedTabItem()
+                {
+                    Header = "Eintrag [Neu]",
+                    HeaderImage = CreateDrawingImageFromString(IconTyp.Kontakt),
+                };
+
+                kontaktTab.Name = CommandButtons.KontaktOverview.ToString();
+                bool isTabFound = this.KontakteTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == kontaktTab.Header.ToString());
+                if (isTabFound == false)
+                {
+                    Kontakte kontakt = new Kontakte
+                    {
+                        Id = ID.NewID().ToGuid(),
+                        Anrede = string.Empty,
+                        CreatedBy = Environment.UserName,
+                        CreatedOn = DateTime.Now,
+                    };
+
+                    kontaktTab.Content = new KontaktDetailUC(kontakt, DataRowAction.Add);
+                    this.KontakteTabControl.Items.Add(kontaktTab);
+
+                    if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                    {
+                        await App.EventAgg.PublishAsync(new StatusEvent($"Bereit"));
+                    }
+                }
+
+                this.KontakteTabControl.SelectedItem = kontaktTab;
+            }
+        }
+
+        private async void OnDoubleClickEntry(object commandParam)
+        {
+            if (commandParam != null && commandParam is DataRowView kontakte)
+            {
+                this.IsLoadingDetail = Visibility.Collapsed;
+                AdvancedTabItem kontaktTab = new AdvancedTabItem()
+                {
+                    Header = $"Eintrag [{kontakte["Nachname1"]}]",
+                    HeaderImage = CreateDrawingImageFromString(IconTyp.Kontakt),
+                };
+
+                kontaktTab.Name = CommandButtons.KontaktOverview.ToString();
+                bool isTabFound = this.KontakteTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == kontaktTab.Header.ToString());
+                if (isTabFound == false)
+                {
+                    Kontakte kontakt = this.CurrentSelectedItem.ToModel<Kontakte>();
+                    kontaktTab.Content = new KontaktDetailUC(kontakt, DataRowAction.Change);
+                    this.KontakteTabControl.Items.Add(kontaktTab);
+
+                    if (App.EventAgg.IsSubscription<StatusEvent>() == true)
+                    {
+                        await App.EventAgg.PublishAsync(new StatusEvent($"Bereit"));
+                    }
+                }
+
+                this.KontakteTabControl.SelectedItem = kontaktTab;
             }
         }
 
@@ -364,35 +422,6 @@
             if (commandParam is DataRowView inventar)
             {
                 this.Id = inventar["Id"] as ID;
-            }
-        }
-
-        private async void OnDoubleClickEntry(object commandParam)
-        {
-            if (commandParam != null && commandParam is DataRowView kontakte)
-            {
-                this.IsLoadingDetail = Visibility.Collapsed;
-                AdvancedTabItem kontaktTab = new AdvancedTabItem()
-                {
-                    Header = $"Eintrag [{kontakte["Nachname1"]}]",
-                    HeaderImage = CreateDrawingImageFromString(IconTyp.Kontakt),
-                };
-
-                kontaktTab.Name = CommandButtons.KontaktOverview.ToString();
-                bool isTabFound = this.KontakteTabControl.Items.OfType<AdvancedTabItem>().Any(tab => tab.Header?.ToString() == kontaktTab.Header.ToString());
-                if (isTabFound == false)
-                {
-                    Kontakte inv = this.CurrentSelectedItem.ToModel<Kontakte>();
-                    kontaktTab.Content = new KontaktDetailUC(inv, DataRowAction.Change);
-                    this.KontakteTabControl.Items.Add(kontaktTab);
-
-                    if (App.EventAgg.IsSubscription<StatusEvent>() == true)
-                    {
-                        await App.EventAgg.PublishAsync(new StatusEvent($"Bereit"));
-                    }
-                }
-
-                this.KontakteTabControl.SelectedItem = kontaktTab;
             }
         }
 
